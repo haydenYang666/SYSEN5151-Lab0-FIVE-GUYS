@@ -58,12 +58,15 @@ Why we rated them this way:
   well-formed and wrong (L=3). A wrong zone or missed injury can delay a rescue (Tech=5).
 - **TR.2** – Status is only refreshed when it is older than 10 minutes, and that threshold is our assumption, not
   something rescue teams confirmed (L=3). Sending a unit that can't come is a serious failure (Tech=4).
-- **TR.5** – Outages happen in storms but not in every storm (L=2). There is no offline queue yet, so a lost
-  acknowledgment goes unnoticed (Tech=5).
+- **TR.5** – Outages happen in storms but not in every storm (L=2). There is no team-side offline queue yet, so a lost
+  acknowledgment goes unnoticed (Tech=5). The caller-side recording queue added with speech-to-text covers intake
+  only, not the team acknowledgment.
 - **TR.8** – The 8.83 min surge figure in the M&S report is for conventional 911 (UC.4), where the surge was put on
   call-taker queuing. UC.1 was never run under surge, so this is an untested bottleneck, not a measured one (L=3).
 - **TR.9** – Voice intake probably won't be built this term (L=4), but the build runs on transcripts, so the cost is
   an unverified requirement rather than a failed demo (Tech=3, Sched=2).
+  Status: speech-to-text has since been built (PR #13, ADR 0006) and measured at 0.83 s on a desktop; telephony is
+  still out of scope. Re-rate TR.9 at the next review.
 
 Other risks already in the model from the requirements work: TR.3 approval/assignment mismatch (F.2.5.1, IO.6),
 TR.4 invalid acknowledgment (F.2.5.3, IO.8), TR.6 automation bias (F.2.4, UC.1.13), TR.7 model and code drifting
