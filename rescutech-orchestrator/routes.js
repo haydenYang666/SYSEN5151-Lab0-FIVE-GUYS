@@ -104,13 +104,13 @@
       ['POST', '/api/recommendations/:id/approval', ['UC.1.11'], function (p, b) {
         return guard(function () { return { status: 201, body: wf.approveResourceAssignment(p.id, (b && b.by) || 'Emergency Coordinator') }; });
       }],
-      ['POST', '/api/recommendations/:id/dispatch-order', ['UC.1.12'], function (p) {
+      ['POST', '/api/recommendations/:id/dispatch-order', ['UC.1.12', 'UC.1.13'], function (p) {
         return guard(function () { return { status: 201, body: wf.issueDispatchOrder(p.id) }; });
       }],
-      ['POST', '/api/dispatch-orders/:id/acknowledgment', ['UC.1.13', 'UC.1.14'], function (p, b) {
+      ['POST', '/api/dispatch-orders/:id/acknowledgment', ['UC.1.14', 'UC.1.15'], function (p, b) {
         return guard(function () { return { status: 200, body: wf.acknowledgeDispatchOrder(p.id, b && b.teamId) }; });
       }],
-      ['GET', '/api/dispatch-orders/:id/status', ['UC.1.15', 'UC.1.16'], function (p) {
+      ['GET', '/api/dispatch-orders/:id/status', ['UC.1.16', 'UC.1.17'], function (p) {
         return { status: 200, body: wf.reviewDispatchStatus(p.id) };
       }]
     ];
@@ -144,9 +144,9 @@
       'PUT /api/teams/:teamId/status': ['UC.1.6', 'X.3 Rescue Team -> S.1.3', 'push status update'],
       'POST /api/incidents/:id/recommendation': ['UC.1.7-UC.1.9', 'S.1.3 / S.1.4', 'availability, evaluation and recommendation (route total)'],
       'POST /api/recommendations/:id/approval': ['UC.1.11', 'X.2 Coordinator -> S.1.5', 'record approval'],
-      'POST /api/recommendations/:id/dispatch-order': ['UC.1.12', 'S.1.5 Dispatch Management', 'issue dispatch order'],
-      'POST /api/dispatch-orders/:id/acknowledgment': ['UC.1.14', 'S.1.5 Dispatch Management', 'record dispatch acknowledgment'],
-      'GET /api/dispatch-orders/:id/status': ['UC.1.15', 'S.1.5 Dispatch Management', 'present dispatch status']
+      'POST /api/recommendations/:id/dispatch-order': ['UC.1.13', 'S.1.5.1-S.1.5.2 Dispatch Management', 'compile and issue dispatch order'],
+      'POST /api/dispatch-orders/:id/acknowledgment': ['UC.1.15', 'S.1.5.3 Acknowledgment Verification', 'verify dispatch acknowledgment'],
+      'GET /api/dispatch-orders/:id/status': ['UC.1.16', 'S.1.5.4 Status Reporting', 'present dispatch status']
     };
     function run(hit, body, extra, t0) {
       var start = t0 === undefined ? hr() : t0;

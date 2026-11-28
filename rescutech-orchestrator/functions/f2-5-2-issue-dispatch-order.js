@@ -5,7 +5,7 @@
  *   Input     : IO.15 Authorized Dispatch Order (internal, from F.2.5.1 over C.9)
  *   Outputs   : IO.7 Dispatch Order (external, to X.3 Rescue Team over C.3)
  *               IO.16 Issued Order Record (internal, to F.2.5.3 over C.10)
- *   Requirements: CRD 1.2.1, 1.3.3, 1.4.2, 2.3.1 · SR.6, SR.8   UC.1 step: UC.1.12
+ *   Requirements: CRD 1.2.1, 1.3.3, 1.4.2, 2.3.1 · SR.6, SR.8   UC.1 step: UC.1.13
  * Contract operation (contracts/api-v1.yaml):
  *   issueDispatchOrder(AuthorizedDispatchOrder) -> 201 IssueResult | 409 Error
  */
@@ -42,7 +42,7 @@
       var out = issue(authorizedDispatchOrder, ctx.nextId('DO'), Common.iso(ctx.now()));
       records[out.issuedOrderRecord.orderId] = out.issuedOrderRecord;
       byRecommendation[authorizedDispatchOrder.recommendationId] = out.issuedOrderRecord.orderId;
-      ctx.log('UC.1.12', 'RescuTech', 'Dispatch order ' + out.dispatchOrder.orderId + ' sent to ' + out.dispatchOrder.teamName +
+      ctx.log('UC.1.13', 'RescuTech', 'Dispatch order ' + out.dispatchOrder.orderId + ' sent to ' + out.dispatchOrder.teamName +
               ' (location and task included).', ['SR.6', 'SR.8', 'N.7']);
       return { status: 201, body: out };
     }

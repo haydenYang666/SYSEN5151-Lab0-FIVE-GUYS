@@ -5,7 +5,7 @@
  *   Input     : IO.14 Proposed Assignment (held from the moment F.2.5 receives it)
  *   Control   : IO.6 Dispatch Approval (external, from X.2 Emergency Coordinator over C.2)
  *   Output    : IO.15 Authorized Dispatch Order (internal, to F.2.5.2 over C.9)
- *   Requirements: CRD 1.1.1, 1.1.2, 1.3.1, 1.3.2, 1.4.1, 2.1.1, 2.4.3 · SR.6   UC.1 step: UC.1.11
+ *   Requirements: CRD 1.1.1, 1.1.2, 1.3.1, 1.3.2, 1.4.1, 2.1.1, 2.4.3 · SR.6   UC.1 steps: UC.1.11 (approval in), UC.1.12 Compile Authorized Dispatch Order
  * Contract operation (contracts/api-v1.yaml):
  *   compileAuthorizedDispatchOrder(AuthorizationRequest) -> 201 AuthorizedDispatchOrder | 409 Error
  */
@@ -60,6 +60,7 @@
       if (!order) {
         return { status: 409, body: { error: 'Dispatch blocked. The Emergency Coordinator has not approved this assignment (SR.6).', rule: 'SR.6' } };
       }
+      ctx.log('UC.1.12', 'RescuTech', 'Authorized dispatch order compiled for ' + order.teamName + ' from approval ' + order.approvalId + '.', ['SR.6', '2.1.1']);
       return { status: 201, body: order };
     }
 

@@ -88,9 +88,9 @@ action. If the AI triage contradicts what the caller said (TR.1 guardrail), the 
 | `GET /api/agent` | Agent status and spend (SyRD 2.5.1) | 2.5.1 |
 | `POST /api/incidents/:id/recommendation` | UC.1.7–1.10 | SR.4, SR.5, SR.10 |
 | `POST /api/recommendations/:id/approval` | UC.1.11 | SR.6 |
-| `POST /api/recommendations/:id/dispatch-order` | UC.1.12 (409 without approval) | SR.6, SR.8 |
-| `POST /api/dispatch-orders/:id/acknowledgment` | UC.1.13–1.14 | SR.9 |
-| `GET /api/dispatch-orders/:id/status` | UC.1.15–1.16 | SR.7 |
+| `POST /api/recommendations/:id/dispatch-order` | UC.1.12–1.13 (409 without approval) | SR.6, SR.8 |
+| `POST /api/dispatch-orders/:id/acknowledgment` | UC.1.14–1.15 | SR.9 |
+| `GET /api/dispatch-orders/:id/status` | UC.1.16–1.17 | SR.7 |
 
 ### Internal interfaces (Lab 7, `contracts/api-v1.yaml`)
 

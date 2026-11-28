@@ -9,7 +9,7 @@
  *   F.2.1 --IO.10--> F.2.2 --IO.11--> F.2.3 --IO.13--> F.2.4 --IO.14--> F.2.5
  *                        \--------------IO.12---------->/
  *
- * The public functions keep the UC.1 action names (UC.1.1–UC.1.16) so routes.js, the front end and the
+ * The public functions keep the UC.1 action names (UC.1.1–UC.1.17) so routes.js, the front end and the
  * acceptance checks are unchanged. Requirement IDs refer to SRD.1 (SR.x) and SyRD.1 (x.y.z).
  */
 (function (root) {
@@ -118,17 +118,17 @@
       return f['F.2.4'].recommendations[recId];
     }
 
-    // UC.1.11–UC.1.14 (F.2.5)
+    // UC.1.11–UC.1.15 (F.2.5)
     function approveResourceAssignment(recId, by) { return f['F.2.5'].approveResourceAssignment(recId, by); }
     function issueDispatchOrder(recId) { return f['F.2.5'].issueDispatchOrder(recId); }
     function acknowledgeDispatchOrder(orderId, teamId) { return f['F.2.5'].acknowledgeDispatchOrder(orderId, teamId); }
 
-    // UC.1.15 Present Dispatch Status (F.2.5, IO.9) -> UC.1.16 Review Dispatch Status (X.2) — SR.7 / N.6
+    // UC.1.16 Present Dispatch Status (F.2.5, IO.9) -> UC.1.17 Review Dispatch Status (X.2) — SR.7 / N.6
     function presentDispatchStatus(orderId) { return f['F.2.5'].presentDispatchStatus(orderId); }
     function reviewDispatchStatus(orderId) {
       var s = presentDispatchStatus(orderId);
-      ctx.log('UC.1.15', 'RescuTech', 'Status for ' + orderId + ' shown to coordinator: ' + s.label + '.', ['SR.7']);
-      ctx.log('UC.1.16', 'Coordinator', 'Coordinator reviewed status of ' + orderId + '.', ['SR.7', 'N.6']);
+      ctx.log('UC.1.16', 'RescuTech', 'Status for ' + orderId + ' shown to coordinator: ' + s.label + '.', ['SR.7']);
+      ctx.log('UC.1.17', 'Coordinator', 'Coordinator reviewed status of ' + orderId + '.', ['SR.7', 'N.6']);
       return s;
     }
 

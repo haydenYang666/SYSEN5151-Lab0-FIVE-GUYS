@@ -4,7 +4,7 @@
  *   Inputs : IO.14 Proposed Assignment (internal, from F.2.4); IO.8 Dispatch Acknowledgment (external, from X.3)
  *   Control: IO.6 Dispatch Approval (external, from X.2 Emergency Coordinator)
  *   Outputs: IO.7 Dispatch Order (to X.3); IO.9 Dispatch Status (to X.2)
- *   Satisfies: 1.1.3, 1.1.4, 1.2.4, 1.2.5, 1.3.2, 1.3.3, 2.1.1, 2.4.1, 2.4.2   UC.1 steps: UC.1.11–UC.1.15
+ *   Satisfies: 1.1.3, 1.1.4, 1.2.4, 1.2.5, 1.3.2, 1.3.3, 2.1.1, 2.4.1, 2.4.2   UC.1 steps: UC.1.11–UC.1.16
  *
  * Decomposed in the second-level IDEF0 into four functions, one module each (same directory):
  *   F.2.5.1 Compile Authorized Dispatch Order   S.1.5.1   f2-5-1-compile-authorized-dispatch-order.js
@@ -51,7 +51,7 @@
       return { id: approval.id, recId: recId, incidentId: approval.incidentId, teamId: approval.teamId, by: approval.by, at: approval.at };
     }
 
-    // UC.1.12 Issue Dispatch Order — F.2.5.1 --IO.15--> F.2.5.2, which sends IO.7 and keeps IO.16
+    // UC.1.12 Compile Authorized Dispatch Order (F.2.5.1, IO.15) -> UC.1.13 Issue Dispatch Order (F.2.5.2 sends IO.7, keeps IO.16)
     function issueDispatchOrder(recId) {
       var authorized = call('F.2.5.1', 'compileAuthorizedDispatchOrder', { recommendationId: recId });
       if (authorized.status !== 201) {
@@ -67,7 +67,7 @@
       return orders[o.orderId];
     }
 
-    // UC.1.13 Acknowledge Dispatch Order (IO.8) -> UC.1.14 Record Dispatch Acknowledgment — F.2.5.3 with IO.16
+    // UC.1.14 Acknowledge Dispatch Order (IO.8) -> UC.1.15 Verify Dispatch Acknowledgment — F.2.5.3 with IO.16
     function acknowledgeDispatchOrder(orderId, teamId) {
       var verified = call('F.2.5.3', 'verifyDispatchAcknowledgment', {
         dispatchAcknowledgment: { orderId: orderId, teamId: teamId },
@@ -78,7 +78,7 @@
       return orders[orderId];
     }
 
-    // UC.1.15 Present Dispatch Status (IO.9) — F.2.5.3 --IO.17--> F.2.5.4
+    // UC.1.16 Present Dispatch Status (IO.9) — F.2.5.3 --IO.17--> F.2.5.4
     function presentDispatchStatus(orderId) {
       if (!orders[orderId]) return { code: 'NO_ORDER', label: 'No order issued' };
       var status = call('F.2.5.4', 'reportDispatchStatus', { orderId: orderId, verifiedAcknowledgment: f['F.2.5.3'].verified[orderId] || null });

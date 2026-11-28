@@ -1,7 +1,7 @@
 # Route table — entry points mapped to use cases (Lab Manual §6.4)
 
 Audit of every entry point in the application against the use cases in Innoslate project 584
-(model state checked 2026-10-23; step numbers updated 2026-11-08 to the current UC.1 Action Diagram, UC.1.1–UC.1.16,
+(model state checked 2026-10-23; step numbers updated 2026-11-28 to the current UC.1 Action Diagram, UC.1.1–UC.1.17, in which the S.1.5 steps are performed by S.1.5.1–S.1.5.4,
 which added UC.1.7 Update Resource Availability; UC.2 and UC.3 exist as empty placeholders).
 Updated 2026-11-11 for the revised UC.1 (Modeling and Simulation study): voice-call intake and pushed team status.
 UC.4 Conventional 911 CAD Dispatch is a model-only alternative scenario for the simulation comparison and has no entry point.
@@ -27,9 +27,9 @@ The front end calls nothing outside this table.
 | 4a | `PUT /api/incidents/:id/team-status/:teamId` | UC.1.6 Push Status Update (refresh reply for one incident) | Simulated Rescue Team, tests | Same push as row 3 |
 | 5 | `POST /api/incidents/:id/recommendation` | UC.1.7 Update Resource Availability, UC.1.8 Evaluate Resource Suitability, UC.1.9 Present Dispatch Recommendation, UC.1.10 Review Dispatch Recommendation | Demo step "status" | UC.1.10 is a Coordinator action; the route only logs that the recommendation was opened |
 | 6 | `POST /api/recommendations/:id/approval` | UC.1.11 Approve Resource Assignment | Coordinator console | |
-| 7 | `POST /api/recommendations/:id/dispatch-order` | UC.1.12 Issue Dispatch Order | Coordinator console | 409 without a matching approval (SR.6) |
-| 8 | `POST /api/dispatch-orders/:id/acknowledgment` | UC.1.13 Acknowledge Dispatch Order, UC.1.14 Record Dispatch Acknowledgment | Simulated Rescue Team | 409 if the sender is not the assigned team (SR.9) |
-| 9 | `GET /api/dispatch-orders/:id/status` | UC.1.15 Present Dispatch Status, UC.1.16 Review Dispatch Status | Coordinator console | UC.1.16 is a Coordinator action; the route only logs it |
+| 7 | `POST /api/recommendations/:id/dispatch-order` | UC.1.12 Compile Authorized Dispatch Order, UC.1.13 Issue Dispatch Order | Coordinator console | 409 without a matching approval (SR.6) |
+| 8 | `POST /api/dispatch-orders/:id/acknowledgment` | UC.1.14 Acknowledge Dispatch Order, UC.1.15 Verify Dispatch Acknowledgment | Simulated Rescue Team | 409 if the sender is not the assigned team (SR.9) |
+| 9 | `GET /api/dispatch-orders/:id/status` | UC.1.16 Present Dispatch Status, UC.1.17 Review Dispatch Status | Coordinator console | UC.1.17 is a Coordinator action; the route only logs it |
 
 All 16 steps of UC.1 are reached by at least one entry point.
 
