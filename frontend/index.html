@@ -27,15 +27,9 @@
   <div class="top-right">
     <span class="transport" id="transport"><i></i><span>Connecting…</span></span>
     <span class="transport local" id="agent-badge"><i></i><span>Agent…</span></span>
-    <button type="button" class="mtoggle" id="btn-model" aria-pressed="false" title="Show the Innoslate system model, traceability and function / requirement IDs (for grading)"><span class="sw"></span>Model view</button>
     <button type="button" class="btn ghost sm" id="btn-restart">New incident</button>
   </div>
 </header>
-<nav class="tabs mdl" role="tablist" aria-label="Views">
-  <button type="button" role="tab" id="tab-demo" aria-selected="true" data-view="demo">Dispatch</button>
-  <button type="button" role="tab" id="tab-arch" aria-selected="false" data-view="arch">System model</button>
-  <button type="button" role="tab" id="tab-trace" aria-selected="false" data-view="trace">Traceability</button>
-</nav>
 
 <main id="main" class="ops-main">
   <!-- DISPATCH: KPI strip · incident queue + activity | map + unit board | incident card -->
@@ -48,8 +42,6 @@
         <div class="ph"><span class="ph-ic" aria-hidden="true"></span><h2>Activity</h2>
           <div class="mtabs" role="tablist" id="mtabs">
             <button type="button" role="tab" data-mt="log" aria-selected="true">Log<span class="n" id="n-log">0</span></button>
-            <button type="button" role="tab" data-mt="api" aria-selected="false" class="mdl">API<span class="n" id="n-api">0</span></button>
-            <button type="button" role="tab" data-mt="link" aria-selected="false">Model</button>
           </div>
         </div>
         <div class="tab-body" id="tab-body"></div>
@@ -59,7 +51,7 @@
         <div class="ph map-ph"><span class="ph-ic" aria-hidden="true"></span><h2>Operations map</h2><span class="hint">Tompkins County, NY</span></div>
         <div id="lmap" class="lmap" aria-label="Map of Tompkins County"></div>
         <svg id="map" viewBox="24 18 590 440" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Simulated incident map of Tompkins County"></svg>
-        <aside class="phone-wrap open" id="phone-wrap" aria-label="Caller phone (simulated citizen, Interface 1)">
+        <aside class="phone-wrap open" id="phone-wrap" aria-label="Caller phone (simulated citizen)">
           <div class="phone-frame"><div class="cp-phone" id="phone"></div></div>
           <button type="button" class="phone-tab" id="phone-tab" aria-expanded="true">Hide caller phone</button>
         </aside>
@@ -76,7 +68,7 @@
       </section>
 
       <section class="panel board" id="units-panel">
-        <div class="ph"><span class="ph-ic" aria-hidden="true"></span><h2>Unit status<span class="mdl"> · X.3</span></h2><span class="hint" id="units-sum"></span><span class="ph-note" id="units-foot"></span></div>
+        <div class="ph"><span class="ph-ic" aria-hidden="true"></span><h2>Unit status</h2><span class="hint" id="units-sum"></span><span class="ph-note" id="units-foot"></span></div>
         <div class="board-scroll"><table class="ub"><thead id="units-head"></thead><tbody id="units"></tbody></table></div>
       </section>
 
@@ -90,41 +82,6 @@
     </div>
   </section>
 
-  <!-- ARCHITECTURE -->
-  <section id="view-arch" class="view light" role="tabpanel" aria-labelledby="tab-arch" hidden>
-    <div class="arch-grid">
-      <article class="card">
-        <div class="card-h">
-          <div class="seg" role="tablist" id="arch-seg">
-            <button type="button" role="tab" data-diag="l1" aria-selected="true">IDEF0 · F.2 (level 1)</button>
-            <button type="button" role="tab" data-diag="l2" aria-selected="false">IDEF0 · F.2.5 (level 2)</button>
-            <button type="button" role="tab" data-diag="hier" aria-selected="false">Asset hierarchy · S.1</button>
-          </div>
-          <span class="hint" id="diag-hint"></span>
-        </div>
-        <div class="diagram"><svg id="diag" role="img" aria-label="Architecture diagram"></svg></div>
-        <div class="d-legend" id="d-legend"></div>
-      </article>
-      <aside class="card detail" id="detail"></aside>
-    </div>
-  </section>
-
-  <!-- TRACEABILITY -->
-  <section id="view-trace" class="view light" role="tabpanel" aria-labelledby="tab-trace" hidden>
-    <article class="card">
-      <div class="trace-head">
-        <div><h2 style="font-size:16px">Need → requirement → model → code → check</h2>
-          <span class="hint">Checks run the same REST routes as the Operate view.</span></div>
-        <button type="button" class="btn primary" id="btn-checks">Run acceptance checks</button>
-      </div>
-      <div class="coverage" id="coverage"></div>
-      <div class="trace-tabs"><div class="seg" role="tablist" id="trace-seg">
-        <button type="button" role="tab" data-tt="sr" aria-selected="true">System requirements (SRD.1)</button>
-        <button type="button" role="tab" data-tt="crd" aria-selected="false">S.1.5 component requirements (CRD)</button>
-      </div></div>
-      <div class="table-scroll"><table class="tbl" id="trace"></table></div>
-    </article>
-  </section>
 </main>
 
 <footer class="foot cmd-foot">SYSEN 5151 · Team 15 FIVE GUYS · coursework prototype. Recommendations are advisory; every dispatch needs Emergency Coordinator approval.</footer>
@@ -144,9 +101,6 @@
 <script src="../rescutech-orchestrator/functions/f2-5-manage-dispatch-orders.js"></script>
 <script src="../rescutech-orchestrator/workflow.js"></script>
 <script src="../rescutech-orchestrator/routes.js"></script>
-<script src="../tests/acceptance.spec.js"></script>
-<script src="model-trace.js"></script>
-<script src="model-architecture.js"></script>
 <script src="api-client.js"></script>
 <script src="caller-phone.js"></script>
 <script src="app.js"></script>

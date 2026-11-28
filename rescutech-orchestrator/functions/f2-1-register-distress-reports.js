@@ -32,7 +32,7 @@
                 (channel === 'voice' ? '; the agent asks again or transfers the call to the Emergency Coordinator (2.3.3).' : '.'), ['SR.1'], 'warn');
         return { ok: false, error: 'Please tell us where you are and what help you need.' };
       }
-      ctx.log('UC.1.1', 'Citizen', channel === 'voice' ? 'Emergency call placed on Interface 1 (voice).' : 'Distress report submitted on Interface 1 (text fallback).', ['SR.1', 'N.1']);
+      ctx.log('UC.1.1', 'Citizen', channel === 'voice' ? 'Emergency call placed (voice).' : 'Distress report submitted by text (fallback).', ['SR.1', 'N.1']);
       return registerDistressReport(report);
     }
 

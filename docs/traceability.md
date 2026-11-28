@@ -2,8 +2,8 @@
 
 IDs refer to Innoslate project 584: UN.1 needs, SRD.1 stakeholder requirements (SR.x), SyRD.1 system requirements,
 the S.1.5 Component Requirements Document (CRD), the UC.1 Action Diagram (UC.1.1–UC.1.16) and the IDEF0 diagrams of
-F.2 (first level) and F.2.5 (second level). The SR table is also rendered in the demo's Traceability view from
-`frontend/model-trace.js`; the CRD table there comes from `frontend/model-architecture.js`.
+F.2 (first level) and F.2.5 (second level). This file is the trace; the product interface
+deliberately shows none of it (course rule for the final demo).
 
 Each function in the IDEF0 has one module in `rescutech-orchestrator/functions/`, performed by one asset:
 first-level `f2-N-…` (F.2.N, S.1.N) and, for the decomposed function F.2.5, second-level `f2-5-N-…` (F.2.5.N, S.1.5.N).
