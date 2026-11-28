@@ -77,6 +77,10 @@
         var inc = wf.structureIncidentInformation(p.id, agentOutput);
         return inc.error ? { status: 422, body: inc } : { status: 201, body: inc };
       }],
+      // UC.2.4–UC.2.5: the Emergency Coordinator completes an incident the AI could not structure
+      ['POST', '/api/incidents/:id/details', ['UC.2.4', 'UC.2.5'], function (p, b) {
+        return wf.completeIncident(p.id, b || {});
+      }],
       // UC.1.6 Push Status Update: a Rescue Team pushes its status whenever it changes (IO.4, optional flow)
       ['PUT', '/api/teams/:teamId/status', ['UC.1.6'], function (p, b) {
         var t = wf.pushStatusUpdate(p.teamId, b || {});

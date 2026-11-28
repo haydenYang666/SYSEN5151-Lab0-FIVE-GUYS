@@ -379,3 +379,15 @@ body.cmd:not(.model-off) .cad-grid { height: calc(100vh - 214px); }
   .map-panel { height: 340px; }
   .cmd > .tabs { width: auto; margin: 8px 16px 0; }
 }
+
+/* UC.2 coordinator review: the coordinator completes an incident the AI could not structure */
+.sec.hu { border-color: rgba(255,197,61,.45); }
+.tag.hu { background: rgba(255,197,61,.18); color: var(--warn); }
+.cform { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-top: 8px; font-size: 12.5px; }
+.cform label { display: flex; flex-direction: column; gap: 4px; }
+.cform label > span, .cform legend { color: var(--muted, #9aa7bd); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.cform select, .cform input[type=number] { font: inherit; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: var(--ink, #e8eefc); }
+.cform select option { color: #111; }
+.cform fieldset { grid-column: 1 / -1; border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.cform legend { width: 100%; margin-bottom: 2px; }
+.cform label.ck { flex-direction: row; align-items: center; gap: 6px; }

@@ -29,6 +29,11 @@
     location: '412 Fall Creek Dr, Fall Creek, Ithaca',
     description: 'Our car is stuck on a snow-blocked road. Two adults inside, one is shivering badly and may have hypothermia.'
   };
+  // Second demo call (UC.2): the caller cannot say where they are, so the coordinator has to complete the incident.
+  var UNCLEAR = {
+    location: "Somewhere on the hill, I'm not sure",
+    description: "I slipped and I think my leg is broken. I'm alone and it is getting dark."
+  };
   var CAP = { 'snow-access': 'Snow access', 'medical': 'Medical', 'water-rescue': 'Water rescue' };
   var ZONES = window.IncidentStructurerStub.ZONES;
 
@@ -63,10 +68,16 @@
     return DONE[id] && DONE[id]() ? 'done' : '';
   }
 
+  // UC.2: the incident cannot go on to a recommendation until the coordinator completes it.
+  function needsCoord() {
+    var i = run && run.incident;
+    return !!i && (!!i.manual || !i.zone || !(i.requiredCapabilities || []).length);
+  }
+
   // ---------------- incident state (CAD-style status bar, queue and KPI strip) ----------------
   var LIFE = [
     ['Received', 'F.2.1', function () { return !!run.report; }],
-    ['Triaged', 'F.2.2', function () { return !!(run.incident && !run.incident.manual); }],
+    ['Triaged', 'F.2.2', function () { return !!run.incident && !needsCoord(); }],
     ['Units', 'F.2.3', function () { return !!run.done[2]; }],
     ['Recommend', 'F.2.4', function () { return !!(run.rec && run.rec.teamId); }],
     ['Approved', 'F.2.5.1', function () { return !!run.approval; }],
@@ -82,7 +93,7 @@
   }
   function incState() {
     if (!run.report) return null;
-    if (run.incident && run.incident.manual) return ['MANUAL', 'bad'];
+    if (needsCoord()) return ['COORDINATOR REVIEW', 'bad'];
     if (run.ackd) return ['ACKNOWLEDGED', 'ok'];
     if (run.order) return ['DISPATCHED', 'disp'];
     if (run.approval) return ['APPROVED', 'rec'];
@@ -90,10 +101,10 @@
     if (run.incident) return ['TRIAGED', 'info'];
     return ['PENDING', 'warn'];
   }
-  function prio() { var u = run.incident && !run.incident.manual && run.incident.urgency; return u === 'High' ? ['P1', 'p1', 'High'] : u ? ['P2', 'p2', u] : ['P–', 'p0', 'Not triaged']; }
+  function prio() { var u = run.incident && !needsCoord() && run.incident.urgency; return u === 'High' ? ['P1', 'p1', 'High'] : u ? ['P2', 'p2', u] : ['P–', 'p0', 'Not triaged']; }
   function repLoc() { return run.report.location || 'Location from the call · pending triage'; }
   function incNo() { return (run.incident && run.incident.id) || run.report.id; }
-  function nature() { return run.incident && !run.incident.manual ? (run.incident.assistanceNeeded || 'Assistance needed') : run.incident ? 'Manual handling' : 'Awaiting triage'; }
+  function nature() { return run.incident && !needsCoord() ? (run.incident.assistanceNeeded || 'Assistance needed') : run.incident ? 'Coordinator review' : 'Awaiting triage'; }
   function recDist() { var r = run.rec; if (!r || !r.teamId) return null; var a = r.alternatives.filter(function (x) { return x.teamId === r.teamId; })[0]; return a ? a.distanceKm : null; }
   function renderQueue() {
     var st = incState();
@@ -376,6 +387,24 @@
       (inc.requiredCapabilities.map(function (c) { return '<span class="chip">' + CAP[c] + '</span>'; }).join('') || '<span class="miss">Missing</span>') +
       '</dd><dt>People</dt><dd>' + v(inc.peopleCount) + '</dd><dt>Urgency</dt><dd>' + esc(inc.urgency) + '</dd></dl>';
   }
+  // UC.2.3–UC.2.4: the coordinator reads the caller's words and enters the area, urgency and need.
+  function detailsForm(inc) {
+    var zoneKey = Object.keys(ZONES).filter(function (k) { return inc.zone && ZONES[k].name === inc.zone.name; })[0] || '';
+    var caps = inc.requiredCapabilities || [];
+    return '<p class="line">The incident cannot be recommended on yet. Read what the caller said, then complete it. ' +
+      'The AI’s guesses are not carried over unless you keep them.</p>' +
+      '<p class="quote">“' + esc(run.report.location) + '” · “' + esc(run.report.description) + '”</p>' +
+      '<div class="cform" id="cform">' +
+      '<label><span>Area</span><select data-cf="zone"><option value="">Choose the area…</option>' +
+        Object.keys(ZONES).map(function (k) { return '<option value="' + k + '"' + (k === zoneKey ? ' selected' : '') + '>' + esc(ZONES[k].name) + '</option>'; }).join('') + '</select></label>' +
+      '<label><span>Urgency</span><select data-cf="urgency"><option value="">Choose…</option>' +
+        ['High', 'Standard'].map(function (u) { return '<option' + (inc.urgency === u && !inc.manual ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select></label>' +
+      '<fieldset><legend>Help needed</legend>' + Object.keys(CAP).map(function (c) {
+        return '<label class="ck"><input type="checkbox" data-cf="cap" value="' + c + '"' + (caps.indexOf(c) !== -1 && !inc.manual ? ' checked' : '') + '> ' + CAP[c] + '</label>';
+      }).join('') + '</fieldset>' +
+      '<label><span>People</span><input type="number" min="1" max="50" data-cf="people" value="' + (inc.peopleCount || '') + '"></label>' +
+      '</div>' + (run.detailsErr ? '<div class="note bad"><b>Not accepted</b>' + esc(plain(run.detailsErr)) + '</div>' : '');
+  }
   function btn(label, act, cls) { return '<button type="button" class="btn ' + (cls || 'go') + '" data-act="' + act + '">' + label + '</button>'; }
   function sec(title, body, cls) { return '<section class="sec ' + (cls || '') + '"><h3>' + title + '</h3>' + body + '</section>'; }
   function bar(who, whoCls, hint, buttons) {
@@ -401,12 +430,16 @@
                 : '<p class="quote">“' + esc(r.description) + '”</p>') +
       '<div class="readback"><b>Read back to caller</b>' + esc(run.receipt.message) + '</div>');
     if (inc && inc.manual) {
-      out += sec('AI triage', '<div class="note bad"><b>Manual handling</b>' + esc(plain(inc.error)) + '. The agent’s output was withheld; nothing was dispatched.</div>');
+      out += sec('AI triage', '<div class="note bad"><b>Withheld</b>' + esc(plain(inc.error)) + '. The agent’s output was not used; nothing was dispatched.</div>');
+    } else if (inc && run.byCoord) {
+      out += sec('AI triage', '<div class="note bad"><b>' + (run.held ? 'Withheld' : 'Incomplete') + '</b>' + esc(plain(run.held || run.heldMissing)) + '</div>');
+      out += sec('Incident details <span class="tag hu">COORDINATOR</span>', kv(inc), 'hu');
     } else if (inc) {
       var ai = /Claude/.test(inc.source || '');
       out += sec('AI triage ' + (ai ? '<span class="tag ai">CLAUDE</span>' : '<span class="tag rules">RULES</span>'),
         kv(inc) + (inc.missing.length ? '<div class="note warn"><b>Flagged, not guessed</b>' + esc(inc.missing.join(', ')) + '</div>' : ''), 'ai');
     }
+    if (inc && needsCoord()) out += sec('Coordinator review', detailsForm(inc), 'hu');
     if (run.done[2]) {
       var n = run.teams.filter(function (t) { return t.available; }).length;
       out += sec('Unit availability', '<p class="line"><b>' + n + '/' + run.teams.length + '</b> units in service · ' +
@@ -446,13 +479,15 @@
 
   function cardActions() {
     var k = STEPS[view].key;
-    if ((run.incident && run.incident.manual) || (run.rec && !run.rec.teamId))
-      return bar('Coordinator', 'hu', 'Handle this call manually, then start a new incident.', btn('New incident', 'restart', 'primary'));
+    if (needsCoord())
+      return bar('Coordinator', 'hu', 'Complete the incident from the caller’s words. Nothing is dispatched until you confirm.', btn('Confirm incident details', 'details'));
+    if (run.rec && !run.rec.teamId)
+      return bar('Coordinator', 'hu', 'No unit can take this call. Handle it by phone, then start a new incident.', btn('New incident', 'restart', 'primary'));
     if (run.done[STEPS.length - 1])
       return bar('Coordinator', 'hu', 'Dispatch confirmed. Close out and take the next call.', btn('New incident', 'restart', 'primary'));
     if (k === 'report') {
       var cs = phone ? phone.state().stage : 'idle';
-      return cs === 'idle' || cs === 'failed' ? bar('Caller · simulated', 'cit', 'Waiting for a call. Start one on the caller phone, or here.', btn('Start demo call', 'call'))
+      return cs === 'idle' || cs === 'failed' ? bar('Caller · simulated', 'cit', 'Waiting for a call. Start one on the caller phone, or here.', btn('Start demo call', 'call') + btn('Caller unsure of location', 'callunclear', ''))
         : bar('AI agent', 'ai', 'AI voice intake is on the line with the caller…', '');
     }
     if (k === 'structure') return bar('AI agent', 'ai', 'Turn the transcript into a structured incident. Unknowns are flagged, never guessed.', btn('Run AI triage', 'structure'));
@@ -550,7 +585,7 @@
   // A finished action moves the incident on by itself; the card keeps every earlier result.
   function finish(msg) {
     run.done[view] = true; if (msg) toast(msg);
-    var stop = (run.incident && run.incident.manual) || (run.rec && !run.rec.teamId);
+    var stop = needsCoord() || (run.rec && !run.rec.teamId);
     if (!stop && view < STEPS.length - 1) return goStep(view + 1);
     return render();
   }
@@ -566,10 +601,28 @@
   // ---------------- actions (each = one API call = one sequence message group) ----------------
   var ACTS = {
     next: function () { return goStep(view + 1); },
-    call: function () { if (phone) { phoneUser = null; phone.start(); } return Promise.resolve(); },
+    call: function () { if (phone) { phoneUser = null; phone.setWords(SAMPLE.location, SAMPLE.description); phone.start(); } return Promise.resolve(); },
+    callunclear: function () { if (phone) { phoneUser = null; phone.setWords(UNCLEAR.location, UNCLEAR.description); phone.start(); } return Promise.resolve(); },
+    // UC.2.4 -> UC.2.5: send the coordinator's details; on success the call continues at UC.1.5 as in UC.1.
+    details: function () {
+      var f = $('cform'); if (!f) return Promise.resolve();
+      var val = function (k) { var x = f.querySelector('[data-cf="' + k + '"]'); return x ? x.value : ''; };
+      var caps = [].map.call(f.querySelectorAll('[data-cf="cap"]:checked'), function (x) { return x.value; });
+      if (!run.incident.manual && !run.heldMissing) run.heldMissing = 'The AI could not determine: ' + (run.incident.missing || []).join(', ') + '.';
+      return api('POST', '/api/incidents/' + run.incident.id + '/details',
+                 { zoneKey: val('zone'), urgency: val('urgency'), requiredCapabilities: caps, peopleCount: val('people'), by: 'Coordinator on duty' }).then(function (r) {
+        if (r.status !== 201) { run.detailsErr = (r.body && r.body.error) || 'Details not accepted'; return render(); }
+        run.detailsErr = null; run.byCoord = true; run.incident = r.body;
+        toast('Incident ' + r.body.id + ' completed by the coordinator');
+        return goStep(view + 1);
+      });
+    },
     structure: function () {
       return api('POST', '/api/distress-reports/' + run.report.id + '/incident').then(function (r) {
-        if (r.status !== 201) { run.incident = { manual: true, error: r.body.error || 'Structuring failed' }; return finish('Sent to manual handling'); }
+        if (r.status !== 201) {
+          run.incident = { manual: true, id: r.body.incidentId, error: r.body.error || 'Structuring failed', requiredCapabilities: [] };
+          run.held = r.body.error; return finish('Held for the coordinator');
+        }
         run.incident = r.body;
         if (!run.report.location && r.body.location) run.report.location = r.body.location;   // call taken on a real phone
         return finish('Incident ' + r.body.id + ' structured');

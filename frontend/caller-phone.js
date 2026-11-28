@@ -124,7 +124,9 @@
       else if (a === 'speak') speak(); else if (a === 'stop') stopSpeaking();
     });
     render();
-    return { start: start, reset: function () { st = fresh(); render(); }, state: function () { return st; }, setTranscript: setTranscript };
+    // Fills in what the caller will say (console demo buttons); only before the call starts.
+    function setWords(loc, desc) { if (st.stage !== 'idle') return; st.loc = loc; st.desc = desc; render(); }
+    return { start: start, reset: function () { st = fresh(); render(); }, state: function () { return st; }, setTranscript: setTranscript, setWords: setWords };
   }
   root.RescuTechCallerPhone = { mount: mount };
 })(this);

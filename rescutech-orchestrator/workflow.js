@@ -73,9 +73,18 @@
     // agentOutput: the Claude agent's result for this report (server only); omitted -> keyword stub.
     function structureIncidentInformation(reportId, agentOutput) {
       var res = call('F.2.2', 'structureIncident', f['F.2.1'].registeredReport(reportId), agentOutput);
-      if (res.status !== 201) return { error: res.body.error, rule: res.body.rule };
+      if (res.status !== 201) return { error: res.body.error, rule: res.body.rule, incidentId: res.body.incidentId };
       inTransit[res.body.structuredIncident.incidentId] = res.body;
       return f['F.2.2'].incidents[res.body.structuredIncident.incidentId];
+    }
+
+    // UC.2.4–UC.2.5 (F.2.2): Manual Incident Details from the Emergency Coordinator (external input, X.2 -> F.2.2);
+    // F.2.2 validates them and returns IO.11 and IO.12 exactly as in UC.1.4, so UC.1.5 onward runs unchanged.
+    function completeIncident(incidentId, details) {
+      var res = f['F.2.2'].completeIncident(incidentId, details);
+      if (res.status !== 201) return res;
+      inTransit[incidentId] = res.body;
+      return { status: 201, body: f['F.2.2'].incidents[incidentId] };
     }
 
     // UC.1.5 Retrieve Latest Team Status (F.2.3): IO.11 F.2.2 -> F.2.3
@@ -129,6 +138,7 @@
       registeredReport: function (reportId) { return f['F.2.1'].registeredReport(reportId); },
       submitDistressReport: submitDistressReport,
       structureIncidentInformation: structureIncidentInformation,
+      completeIncident: completeIncident,
       retrieveLatestTeamStatus: retrieveLatestTeamStatus,
       requestResourceStatus: retrieveLatestTeamStatus,
       pushStatusUpdate: pushStatusUpdate,

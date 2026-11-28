@@ -107,4 +107,5 @@ The revised UC.1 and the alternative UC.4 are in Innoslate project 584. Code fol
 | UC.1.6 Push Status Update; IO.4 optional for UC.1.7 | `pushStatusUpdate()`, `PUT /api/teams/:teamId/status` | acceptance N.8 |
 | UC.1.4 / UC.1.9 Claude calls (S.1.2, S.1.4) | `incident-structuring-agent/agent.js`, called from `routes.handleAsync` | `tests/agent.spec.js` A.1–A.7 |
 | Participant boundaries of the UC.1 sequence diagram | timing spans in `routes.js` / `workflow.js call()`, `GET /api/timings` | A.6; `scripts/measure-uc1.js` |
+| UC.2 Coordinator Completes an Incident the AI Could Not Structure (UC.2.1–UC.2.3 as UC.1.1–UC.1.4; UC.2.4 Enter Manual Incident Details; UC.2.5 Validate and Register Manual Incident; then UC.1.5–UC.1.16) | `f2-2-…` `completeIncident()`, `workflow.completeIncident()`, `POST /api/incidents/:id/details`; console "Coordinator review" form | `tests/uc2.spec.js` U.1–U.4 |
 | UC.4 Conventional 911 CAD Dispatch (alternative) | none: model-only comparison scenario | — |

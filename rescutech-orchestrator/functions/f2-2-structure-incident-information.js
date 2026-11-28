@@ -3,6 +3,8 @@
  *   Inputs : IO.10 Registered Report (internal, from F.2.1)
  *   Outputs: IO.11 Incident Resource Needs (to F.2.3); IO.12 Structured Incident (to F.2.4)
  *   Satisfies: 2.3.1, 2.3.3   UC.1 step: UC.1.4   Mitigates: TR.1 (docs/risks.md)
+ *   UC.2 (Coordinator Completes an Incident the AI Could Not Structure): UC.2.4 Manual Incident Details in from the
+ *   Emergency Coordinator (external input), UC.2.5 Validate and Register Manual Incident; IO.11 and IO.12 out as in UC.1.
  * Contract operation (contracts/api-v1.yaml): structureIncident(RegisteredReport) -> 201 StructuringResult | 422 Error
  * Mechanism S.1.2: the Claude agent (incident-structuring-agent/agent.js) when the server has an API key, otherwise the
  * keyword stub. The agent runs before this call (it is asynchronous) and its output is validated here exactly like the stub's.
@@ -55,25 +57,69 @@
       var reason = structured && structured.invalid ? structured.invalid : invalidReason(structured);
       var mismatch = !reason && agentOutput ? inconsistencyReason(structured, registeredReport) : null;
       if (mismatch) {
-        incidents[id] = { id: id, reportId: registeredReport.reportId, status: 'MANUAL_HANDLING', missing: ['model output inconsistent with report'] };
+        incidents[id] = manualRecord(id, registeredReport, 'model output inconsistent with report');
         ctx.log('UC.1.4', 'RescuTech', 'Incident ' + id + ' needs manual handling: ' + mismatch + '.', ['TR.1', '2.3.3'], 'warn');
-        return { status: 422, body: { error: 'Model output inconsistent with report: ' + mismatch, rule: 'TR.1' } };
+        return { status: 422, body: { error: 'Model output inconsistent with report: ' + mismatch, rule: 'TR.1', incidentId: id } };
       }
       if (reason) {
-        incidents[id] = { id: id, reportId: registeredReport.reportId, status: 'MANUAL_HANDLING', missing: ['model output invalid'] };
+        incidents[id] = manualRecord(id, registeredReport, 'model output invalid');
         ctx.log('UC.1.4', 'RescuTech', 'Incident ' + id + ' needs manual handling: model output invalid (' + reason + ').', ['2.3.1', '2.3.3'], 'warn');
-        return { status: 422, body: { error: 'Model output invalid: ' + reason, rule: '2.3.1' } };
+        return { status: 422, body: { error: 'Model output invalid: ' + reason, rule: '2.3.1', incidentId: id } };
       }
       var incident = Object.assign({ id: id, reportId: registeredReport.reportId, status: 'STRUCTURED' }, structured);
       incidents[id] = incident;
       var missingNote = incident.missing.length ? ' Missing fields flagged: ' + incident.missing.join(', ') + '.' : '';
       ctx.log('UC.1.4', 'RescuTech', 'Incident ' + id + ' structured from ' + registeredReport.reportId + (agentOutput ? ' [' + (structured.source || 'agent') + '].' : ' [stub].') + missingNote,
               ['SR.3', 'N.3'], incident.missing.length ? 'warn' : 'ok');
+      return flows(incident);
+    }
+
+    // A withheld incident keeps the caller's words so the coordinator can work from them (UC.2.3).
+    function manualRecord(id, report, why) {
+      return { id: id, reportId: report.reportId, status: 'MANUAL_HANDLING', location: report.location, description: report.description,
+               zone: null, assistanceNeeded: null, requiredCapabilities: [], urgency: null, peopleCount: null, missing: [why] };
+    }
+
+    // UC.2 applies when the incident cannot be recommended on: withheld, no zone, or no assistance type.
+    function needsCoordinator(inc) {
+      return !!inc && (inc.status === 'MANUAL_HANDLING' || (inc.status === 'STRUCTURED' && (!inc.zone || !inc.requiredCapabilities.length)));
+    }
+
+    // UC.2.4 -> UC.2.5: the coordinator's details are validated like model output, then IO.11 and IO.12 go out as in UC.1.
+    // details: { zoneKey, urgency, requiredCapabilities[], peopleCount?, by }
+    function completeIncident(incidentId, details) {
+      var inc = incidents[incidentId];
+      if (!inc) return { status: 404, body: { error: 'Unknown incident ' + incidentId } };
+      if (!needsCoordinator(inc)) return { status: 409, body: { error: 'Incident ' + incidentId + ' does not need coordinator details.', rule: 'UC.2' } };
+      details = details || {};
+      var zone = Structurer.ZONES[details.zoneKey];
+      var caps = Array.isArray(details.requiredCapabilities) ? details.requiredCapabilities : [];
+      var proposed = { zone: zone || null, requiredCapabilities: caps, urgency: details.urgency, missing: [] };
+      var reason = !zone ? 'choose the area of the incident' : !caps.length ? 'choose at least one assistance type' : invalidReason(proposed);
+      if (reason) {
+        ctx.log('UC.2.5', 'RescuTech', 'Coordinator details for ' + incidentId + ' not accepted: ' + reason + '.', ['2.3.1'], 'warn');
+        return { status: 422, body: { error: 'Details not accepted: ' + reason, rule: '2.3.1' } };
+      }
+      var people = details.peopleCount === undefined || details.peopleCount === null || details.peopleCount === '' ? inc.peopleCount : +details.peopleCount;
+      var labels = { 'snow-access': 'Access through snow and evacuation', 'medical': 'Medical care on scene', 'water-rescue': 'Water rescue' };
+      Object.assign(inc, {
+        status: 'STRUCTURED', zone: zone, requiredCapabilities: caps.slice(), urgency: details.urgency,
+        assistanceNeeded: caps.map(function (c) { return labels[c]; }).join('; '),
+        peopleCount: isFinite(people) ? people : null, missing: isFinite(people) ? [] : ['number of people'],
+        source: 'Emergency Coordinator (' + (details.by || 'on duty') + ')'
+      });
+      ctx.log('UC.2.4', 'Coordinator', 'Coordinator entered details for ' + incidentId + ': ' + zone.name + ', ' + details.urgency + ' urgency, ' + inc.assistanceNeeded + '.', ['SR.3', 'N.5']);
+      ctx.log('UC.2.5', 'RescuTech', 'Incident ' + incidentId + ' validated and registered from the coordinator\'s details.', ['SR.3', '2.3.3']);
+      return flows(inc);
+    }
+
+    function flows(incident) {
+      var id = incident.id;
       return {
         status: 201,
         body: {
           structuredIncident: {                                   // IO.12
-            incidentId: id, reportId: registeredReport.reportId, location: incident.location, zone: incident.zone,
+            incidentId: id, reportId: incident.reportId, location: incident.location, zone: incident.zone,
             assistanceNeeded: incident.assistanceNeeded, requiredCapabilities: incident.requiredCapabilities.slice(),
             urgency: incident.urgency, peopleCount: incident.peopleCount, missing: incident.missing.slice()
           },
@@ -84,7 +130,7 @@
       };
     }
 
-    return { incidents: incidents, structureIncident: structureIncident };
+    return { incidents: incidents, structureIncident: structureIncident, completeIncident: completeIncident, needsCoordinator: needsCoordinator };
   }
 
   var api = { id: 'F.2.2', create: create };
