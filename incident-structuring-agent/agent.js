@@ -1,7 +1,7 @@
 /*
  * RescuTech rescue agent — Claude (Anthropic Messages API) behind the stub's interface.
  *
- * Model link : S.1.2 Incident Structuring Subsystem performs F.2.2 (UC.1.4);
+ * Model link : S.1.2 Incident Structuring Subsystem performs F.2.2 (UC.1.6);
  *              S.1.4 Recommendation Subsystem uses the briefing for SR.5 (recommendation rationale).
  * Requirements: SR.3   structured location and needs; undetermined fields are flagged, never guessed
  *               2.3.1  invalid model output is withheld (F.2.2 validates the same schema as for the stub)

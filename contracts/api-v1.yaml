@@ -12,7 +12,7 @@
 #   IO.16 Issued Order Record             F.2.5.2 -> F.2.5.3   (conduit C.10)
 #   IO.17 Verified Acknowledgment         F.2.5.3 -> F.2.5.4   (conduit C.11)
 # Changed 2026-11-11 with the revised UC.1 (Modeling and Simulation study): requestResourceStatus became
-#   retrieveLatestTeamStatus, because Rescue Teams now push status and UC.1.5 reads it instead of polling.
+#   retrieveLatestTeamStatus, because Rescue Teams now push status and UC.1.7 reads it instead of polling.
 # Each internal flow is the request body of an operation on its receiving function, or the response of an
 # operation on its sending function, exactly once each way. External flows (IO.1-IO.9) are served by the
 # public REST routes in rescutech-orchestrator/routes.js and are not part of this contract.
@@ -61,7 +61,7 @@ paths:
   /internal/f2-3/latest-team-status:
     post:
       operationId: retrieveLatestTeamStatus
-      summary: F.2.2 -> F.2.3 delivers IO.11 Incident Resource Needs; F.2.3 reads the latest status the Rescue Teams pushed (UC.1.5) and sends the optional external IO.3 Status Refresh Request only to stale teams
+      summary: F.2.2 -> F.2.3 delivers IO.11 Incident Resource Needs; F.2.3 reads the latest status the Rescue Teams pushed (UC.1.7) and sends the optional external IO.3 Status Refresh Request only to stale teams
       x-receiver: F.2.3
       x-module: f2-3-track-resource-status
       x-flows-in: [IO.11]

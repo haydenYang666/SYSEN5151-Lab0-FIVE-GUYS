@@ -5,7 +5,7 @@
  *   Input     : IO.14 Proposed Assignment (held from the moment F.2.5 receives it)
  *   Control   : IO.6 Dispatch Approval (external, from X.2 Emergency Coordinator over C.2)
  *   Output    : IO.15 Authorized Dispatch Order (internal, to F.2.5.2 over C.9)
- *   Requirements: CRD 1.1.1, 1.1.2, 1.3.1, 1.3.2, 1.4.1, 2.1.1, 2.4.3 · SR.6   UC.1 step: UC.1.11
+ *   Requirements: CRD 1.1.1, 1.1.2, 1.3.1, 1.3.2, 1.4.1, 2.1.1, 2.4.3 · SR.6   UC.1 steps: UC.1.14 (approval in), UC.1.15 Compile Authorized Dispatch Order
  * Contract operation (contracts/api-v1.yaml):
  *   compileAuthorizedDispatchOrder(AuthorizationRequest) -> 201 AuthorizedDispatchOrder | 409 Error
  */
@@ -43,14 +43,14 @@
       return true;
     }
 
-    // UC.1.11 Approve Resource Assignment — the control IO.6 arrives from the Emergency Coordinator.  CRD 1.1.2 · SR.6
+    // UC.1.14 Approve Resource Assignment — the control IO.6 arrives from the Emergency Coordinator.  CRD 1.1.2 · SR.6
     function recordApproval(recId, coordinatorName) {
       var pa = proposed[recId];
       if (!pa) throw new GuardError('SR.6', 'There is no recommended team to approve.');
       var approval = { id: ctx.nextId('AP'), recommendationId: recId, incidentId: pa.incidentId, teamId: pa.teamId,
                        by: coordinatorName || 'Emergency Coordinator', at: Common.iso(ctx.now()) };
       approvals[recId] = approval;
-      ctx.log('UC.1.11', 'Coordinator', approval.by + ' approved ' + pa.teamName + ' for ' + pa.incidentId + ' (' + approval.id + ').', ['SR.6', 'N.5']);
+      ctx.log('UC.1.14', 'Coordinator', approval.by + ' approved ' + pa.teamName + ' for ' + pa.incidentId + ' (' + approval.id + ').', ['SR.6', 'N.5']);
       return approval;
     }
 
@@ -60,6 +60,7 @@
       if (!order) {
         return { status: 409, body: { error: 'Dispatch blocked. The Emergency Coordinator has not approved this assignment (SR.6).', rule: 'SR.6' } };
       }
+      ctx.log('UC.1.15', 'RescuTech', 'Authorized dispatch order compiled for ' + order.teamName + ' from approval ' + order.approvalId + '.', ['SR.6', '2.1.1']);
       return { status: 201, body: order };
     }
 

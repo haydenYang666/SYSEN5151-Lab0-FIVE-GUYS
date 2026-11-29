@@ -2,7 +2,7 @@
  * RescuTech walking-skeleton server. No dependencies (Node 18+).
  *   npm start   ->  http://localhost:3000
  * Serves the front end and the REST API in routes.js.
- * With ANTHROPIC_API_KEY set, UC.1.4 and the recommendation briefing use the Claude agent
+ * With ANTHROPIC_API_KEY set, UC.1.6 and the recommendation briefing use the Claude agent
  * (incident-structuring-agent/agent.js); otherwise the keyword stub is used. Team data is simulated.
  */
 'use strict';

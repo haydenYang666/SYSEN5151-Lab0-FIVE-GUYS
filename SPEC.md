@@ -29,11 +29,11 @@ final interface), **Planned** (later increment).
 | Item | Source | Fields (type) | Missing / unavailable behaviour |
 |------|--------|---------------|--------------------------------|
 | Distress report | Citizen form (Interface 1) | `location` (string), `description` (string) | Either empty → rejected, user asked to complete |
-| Structured incident | UC.1.4 structurer | `location` (string\|null), `zone` ({name,x,y}\|null), `assistanceNeeded` (string\|null), `requiredCapabilities` (string[]), `urgency` ("High"\|"Standard"), `peopleCount` (int\|null), `missing` (string[]) | Unknown values stay null and are named in `missing`; never guessed |
+| Structured incident | UC.1.6 structurer | `location` (string\|null), `zone` ({name,x,y}\|null), `assistanceNeeded` (string\|null), `requiredCapabilities` (string[]), `urgency` ("High"\|"Standard"), `peopleCount` (int\|null), `missing` (string[]) | Unknown values stay null and are named in `missing`; never guessed |
 | Team status | Rescue Team (Interface 4), simulated | `available` (bool), `zoneKey` (string), `capabilities` (string[]), `reportedAt` (time) | Any field absent → `statusIncomplete = true`, team excluded |
-| Dispatch order | UC.1.11 | `id`, `teamId`, `location`, `task`, `urgency`, `approvalId`, `issuedAt`, `acknowledgedAt` | Not created without approval |
+| Dispatch order | UC.1.15–UC.1.16 | `id`, `teamId`, `location`, `task`, `urgency`, `approvalId`, `issuedAt`, `acknowledgedAt` | Not created without approval |
 
-Refresh cadence: team status is collected once per incident on request (UC.1.5). Real-time refresh is planned.
+Refresh cadence: team status is collected once per incident on request (UC.1.7). Real-time refresh is planned.
 
 ## 3. Model response contract (planned for the language-model agent, Lab Manual Ch. 8)
 

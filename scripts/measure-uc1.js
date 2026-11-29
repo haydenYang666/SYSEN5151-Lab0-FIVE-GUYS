@@ -29,15 +29,15 @@ var CALLS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/distress-
 // Simulated durations in the Innoslate model (UC.1, revised 2026-11-11), seconds
 var SIM = [
   { key: 'UC.1.2', label: 'UC.1.2 Answer and Transcribe Call (S.1.1)', dist: 'Normal(1, 0.3)', mean: 1, pick: { kind: 'route', uc: 'UC.1.2' } },
-  { key: 'UC.1.4', label: 'UC.1.4 Structure Incident Information (S.1.2), total', dist: 'Normal(3, 1)', mean: 3, pick: { kind: 'route', uc: 'UC.1.4' } },
-  { key: 'UC.1.4a', label: '  of which: Claude structuring call', dist: '(part of UC.1.4)', mean: null, pick: { kind: 'agent', uc: 'UC.1.4' } },
-  { key: 'UC.1.5', label: 'UC.1.5 Retrieve Latest Team Status (S.1.3)', dist: 'Normal(0.3, 0.05)', mean: 0.3, pick: { kind: 'route', uc: 'UC.1.5' } },
-  { key: 'UC.1.7', label: 'UC.1.7 Update Resource Availability (S.1.3)', dist: 'Normal(0.3, 0.05)', mean: 0.3, pick: { kind: 'contract', uc: 'UC.1.7' } },
-  { key: 'UC.1.8', label: 'UC.1.8 Evaluate Resource Suitability (S.1.4)', dist: 'Normal(0.5, 0.1)', mean: 0.5, pick: { kind: 'contract', uc: 'UC.1.8' } },
-  { key: 'UC.1.9', label: 'UC.1.9 Present Dispatch Recommendation: Claude briefing (S.1.4)', dist: 'Normal(2.5, 0.8)', mean: 2.5, pick: { kind: 'agent', uc: 'UC.1.9' } },
-  { key: 'UC.1.12', label: 'UC.1.12 Issue Dispatch Order (S.1.5)', dist: 'Normal(0.5, 0.1)', mean: 0.5, pick: { kind: 'route', uc: 'UC.1.12' } },
-  { key: 'UC.1.14', label: 'UC.1.14 Record Dispatch Acknowledgment (S.1.5)', dist: 'Normal(0.3, 0.05)', mean: 0.3, pick: { kind: 'route', uc: 'UC.1.14' } },
-  { key: 'UC.1.15', label: 'UC.1.15 Present Dispatch Status (S.1.5)', dist: 'Normal(0.3, 0.05)', mean: 0.3, pick: { kind: 'route', uc: 'UC.1.15' } }
+  { key: 'UC.1.6', label: 'UC.1.6 Structure Incident Information (S.1.2), total', dist: 'Normal(3, 1)', mean: 3, pick: { kind: 'route', uc: 'UC.1.6' } },
+  { key: 'UC.1.6a', label: '  of which: Claude structuring call', dist: '(part of UC.1.6)', mean: null, pick: { kind: 'agent', uc: 'UC.1.6' } },
+  { key: 'UC.1.7', label: 'UC.1.7 Retrieve Latest Team Status (S.1.3)', dist: 'Normal(0.3, 0.05)', mean: 0.3, pick: { kind: 'route', uc: 'UC.1.7' } },
+  { key: 'UC.1.9', label: 'UC.1.9 Update Resource Availability (S.1.3)', dist: 'Normal(0.3, 0.05)', mean: 0.3, pick: { kind: 'contract', uc: 'UC.1.9' } },
+  { key: 'UC.1.10', label: 'UC.1.10 Evaluate Resource Suitability (S.1.4)', dist: 'Normal(0.5, 0.1)', mean: 0.5, pick: { kind: 'contract', uc: 'UC.1.10' } },
+  { key: 'UC.1.11', label: 'UC.1.11 Present Dispatch Recommendation: Claude briefing (S.1.4)', dist: 'Normal(2.5, 0.8)', mean: 2.5, pick: { kind: 'agent', uc: 'UC.1.11' } },
+  { key: 'UC.1.16', label: 'UC.1.15-UC.1.16 Compile and Issue Dispatch Order (S.1.5.1-S.1.5.2)', dist: 'Normal(0.5, 0.1)', mean: 0.5, pick: { kind: 'route', uc: 'UC.1.16' } },
+  { key: 'UC.1.19', label: 'UC.1.19 Verify Dispatch Acknowledgment (S.1.5.3)', dist: 'Normal(0.3, 0.05)', mean: 0.3, pick: { kind: 'route', uc: 'UC.1.19' } },
+  { key: 'UC.1.20', label: 'UC.1.20 Present Dispatch Status (S.1.5.4)', dist: 'Normal(0.3, 0.05)', mean: 0.3, pick: { kind: 'route', uc: 'UC.1.20' } }
 ];
 
 function req(method, p, body) {
@@ -67,16 +67,16 @@ async function oneRun(i) {
   var client = {};
   var r = await req('POST', '/api/distress-reports', { location: call.location, transcript: call.transcript, channel: 'voice' }); client['UC.1.2'] = r.clientMs;
   if (r.status !== 201) throw new Error('intake failed: ' + JSON.stringify(r.body));
-  var inc = await req('POST', '/api/distress-reports/' + r.body.report.id + '/incident'); client['UC.1.4'] = inc.clientMs;
+  var inc = await req('POST', '/api/distress-reports/' + r.body.report.id + '/incident'); client['UC.1.6'] = inc.clientMs;
   if (inc.status !== 201) return { run: i + 1, outcome: 'manual handling: ' + (inc.body.error || inc.status), spans: (await req('GET', '/api/timings')).body, client: client };
-  var st = await req('POST', '/api/incidents/' + inc.body.id + '/status-requests'); client['UC.1.5'] = st.clientMs;
-  var rec = await req('POST', '/api/incidents/' + inc.body.id + '/recommendation'); client['UC.1.7-UC.1.9'] = rec.clientMs;
+  var st = await req('POST', '/api/incidents/' + inc.body.id + '/status-requests'); client['UC.1.7'] = st.clientMs;
+  var rec = await req('POST', '/api/incidents/' + inc.body.id + '/recommendation'); client['UC.1.9-UC.1.11'] = rec.clientMs;
   var outcome = 'dispatched';
   if (rec.body.teamId) {
     await req('POST', '/api/recommendations/' + rec.body.id + '/approval', { by: 'measurement script' });
-    var o = await req('POST', '/api/recommendations/' + rec.body.id + '/dispatch-order'); client['UC.1.12'] = o.clientMs;
-    var a = await req('POST', '/api/dispatch-orders/' + o.body.id + '/acknowledgment', { teamId: o.body.teamId }); client['UC.1.14'] = a.clientMs;
-    var s = await req('GET', '/api/dispatch-orders/' + o.body.id + '/status'); client['UC.1.15'] = s.clientMs;
+    var o = await req('POST', '/api/recommendations/' + rec.body.id + '/dispatch-order'); client['UC.1.16'] = o.clientMs;
+    var a = await req('POST', '/api/dispatch-orders/' + o.body.id + '/acknowledgment', { teamId: o.body.teamId }); client['UC.1.19'] = a.clientMs;
+    var s = await req('GET', '/api/dispatch-orders/' + o.body.id + '/status'); client['UC.1.20'] = s.clientMs;
   } else outcome = 'no suitable team';
   return { run: i + 1, outcome: outcome, spans: (await req('GET', '/api/timings')).body, client: client, briefing: !!rec.body.briefing };
 }
@@ -132,7 +132,7 @@ function f(x, d) { return x === null || x === undefined ? '–' : x.toFixed(d ==
   }
   lines.push('- Input: ' + CALLS.length + ' scripted call transcripts (tests/fixtures/distress-calls.json), voice channel, cycled');
   lines.push('- Server time = entry to exit inside the server at the participant boundary; client time = HTTP round trip from this script (same machine).');
-  lines.push('- Human actions (UC.1.1, UC.1.3, UC.1.6, UC.1.10, UC.1.11, UC.1.13, UC.1.16) are driven instantly by the script and are not measured.');
+  lines.push('- Human actions (UC.1.1, UC.1.3, UC.1.8, UC.1.13, UC.1.14, UC.1.18, UC.1.21) are driven instantly by the script and are not measured.');
   lines.push('');
   lines.push('| Stage | Simulated (s) | Sim. mean (ms) | n | Measured mean (ms) | SD (ms) | Min (ms) | Max (ms) | Client round trip mean (ms) |');
   lines.push('|---|---|---|---|---|---|---|---|---|');

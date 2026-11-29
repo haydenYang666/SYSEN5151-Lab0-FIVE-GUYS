@@ -1,7 +1,7 @@
 /*
  * STUB — Rescue Team status source (simulated teams).
  *
- * Model link : X.3 Rescue Team, Interface 4; UC.1.6 Push Status Update
+ * Model link : X.3 Rescue Team, Interface 4; UC.1.8 Push Status Update
  * Requirement: SR.10 — the Rescue Team provides availability, location, and capability
  *              whenever it changes and in response to a status refresh request.
  * Why a stub : real field units are outside the system boundary. These simulated teams

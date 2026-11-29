@@ -29,7 +29,7 @@ npm run generate:stubs   # regenerate contracts/generated/ after changing contra
 
 You can also open `frontend/index.html` directly from disk; it then runs the same route table in the page.
 
-### Claude rescue agent (UC.1.4 structuring and the UC.1.9 recommendation briefing)
+### Claude rescue agent (UC.1.6 structuring and the UC.1.11 recommendation briefing)
 
 ```bash
 export ANTHROPIC_API_KEY=...        # your own key; never commit it
@@ -52,22 +52,13 @@ Writes `measurements/uc1-runs.csv` (every stage of every run) and `measurements/
 Innoslate simulation parameters). Timing spans sit at the participant boundaries of the UC.1 sequence diagram
 (`GET /api/timings`). Human actions are not timed; voice intake is represented by its transcript (ADR 0005).
 
-The front end has three views:
+The front end is a single dispatch console. Following the course rule for the final demo, it shows no model
+tracing: function, asset, use-case and requirement IDs stay in the code comments, the logs, the tests and
+`docs/traceability.md`, not on screen.
 
-| View | What it shows | Milestone row |
-|------|---------------|---------------|
-| **Operate** | Dispatch-console layout. A guided lane shows UC.1 in seven steps, each labelled with its function (F.2.1–F.2.5.4) and performing asset (S.1.x); the three F.2.5 steps are grouped under S.1.5. Rescue teams on the left, a simulated Tompkins County map in the centre, and on the right the current action (one primary button) above tabs for the model link (function, asset, UC steps, SR/CRD, code), the event log and the API requests | Walking Skeleton, Model-to-Product Linkage |
-| **Architecture** | Level-1 IDEF0 of F.2 with mechanisms S.1.1–S.1.5, level-2 IDEF0 of F.2.5 with S.1.5.1–S.1.5.4, and the S.1 asset hierarchy. Each element opens its code, requirements and a button to see it run | Form: physical architecture |
-| **Traceability** | N → SR → UC step → API → code → check, plus the S.1.5 CRD with its status in the prototype; the checks run in the browser | Requirements Baseline |
-
-UC step numbers everywhere (code, logs, routes, UI, docs) follow the current Innoslate UC.1 Action Diagram
-(UC.1.1–UC.1.16, with UC.1.7 Update Resource Availability).
-
-**Model view** (top-bar switch): off shows a clean operator console; on adds the Innoslate IDs (F.2.x, S.1.x, UC, SR/CRD, STUB tags) and the Model link tab. The choice is remembered in the browser.
-
-Live demo script (≈3 minutes, F.2.5 focus): Place call → Structure → Read latest team status (switch a team off to change the outcome) →
-Generate recommendation → **Send order without approval (409, S.1.5.1 / SR.6)** → Approve → Issue order (S.1.5.2) →
-**Acknowledge as another team (rejected, S.1.5.3 / CRD 2.4.2)** → Acknowledge → Status (S.1.5.4) → Architecture → IDEF0 F.2.5.
+The console runs UC.1 from the caller's phone to the team's acknowledgment: incident queue and activity log on the
+left, the Tompkins County map and unit status board in the centre, and on the right the incident card with the next
+action. If the AI triage contradicts what the caller said (TR.1 guardrail), the call is stopped for manual handling.
 
 ## 3. Repository layout — one directory per model element
 
@@ -88,18 +79,18 @@ Generate recommendation → **Send order without approval (409, S.1.5.1 / SR.6)*
 
 | Method and path | UC.1 messages | Requirement |
 |-----------------|---------------|-------------|
-| `POST /api/distress-reports` (`channel: voice` transcript or text) | UC.1.1–1.3 | SR.1, SR.2 |
-| `POST /api/distress-reports/:id/incident` | UC.1.4 (Claude agent or stub) | SR.3 |
-| `PUT /api/teams/:teamId/status` | UC.1.6 Push Status Update | SR.10 |
-| `POST /api/incidents/:id/status-requests` | UC.1.5 Retrieve Latest Team Status | SR.10 |
-| `PUT /api/incidents/:id/team-status/:teamId` | UC.1.6 (refresh reply) | SR.10 |
+| `POST /api/distress-reports` (`channel: voice` transcript or text) | UC.1.1–1.4 | SR.1, SR.2 |
+| `POST /api/distress-reports/:id/incident` | UC.1.5–1.6 (Claude agent or stub) | SR.3 |
+| `PUT /api/teams/:teamId/status` | UC.1.8 Push Status Update | SR.10 |
+| `POST /api/incidents/:id/status-requests` | UC.1.7 Retrieve Latest Team Status | SR.10 |
+| `PUT /api/incidents/:id/team-status/:teamId` | UC.1.8 (refresh reply) | SR.10 |
 | `GET /api/timings`, `POST /api/timings/reset` | Instrumentation (Lab Manual 10.4) | — |
 | `GET /api/agent` | Agent status and spend (SyRD 2.5.1) | 2.5.1 |
-| `POST /api/incidents/:id/recommendation` | UC.1.7–1.10 | SR.4, SR.5, SR.10 |
-| `POST /api/recommendations/:id/approval` | UC.1.11 | SR.6 |
-| `POST /api/recommendations/:id/dispatch-order` | UC.1.12 (409 without approval) | SR.6, SR.8 |
-| `POST /api/dispatch-orders/:id/acknowledgment` | UC.1.13–1.14 | SR.9 |
-| `GET /api/dispatch-orders/:id/status` | UC.1.15–1.16 | SR.7 |
+| `POST /api/incidents/:id/recommendation` | UC.1.9–1.13 | SR.4, SR.5, SR.10 |
+| `POST /api/recommendations/:id/approval` | UC.1.14 | SR.6 |
+| `POST /api/recommendations/:id/dispatch-order` | UC.1.15–1.17 (409 without approval) | SR.6, SR.8 |
+| `POST /api/dispatch-orders/:id/acknowledgment` | UC.1.18–1.19 | SR.9 |
+| `GET /api/dispatch-orders/:id/status` | UC.1.20–1.21 | SR.7 |
 
 ### Internal interfaces (Lab 7, `contracts/api-v1.yaml`)
 

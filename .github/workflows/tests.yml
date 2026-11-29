@@ -21,6 +21,8 @@ jobs:
         run: node tests/agent.spec.js
       - name: Hosted speech-to-text checks with a mocked API (S.1.1.A2, SR.1, SyRD 2.5.1, ADR 0006)
         run: node tests/transcriber.spec.js
+      - name: UC.2 coordinator completes an incident the AI could not structure (U.1-U.4)
+        run: node tests/uc2.spec.js
       - name: Instrumentation smoke run (5 UC.1 runs, keyword stub)
         run: node scripts/measure-uc1.js 5
       - name: Functional requirement tests, one pytest test per requirement ID

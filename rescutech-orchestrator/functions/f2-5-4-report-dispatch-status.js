@@ -4,7 +4,7 @@
  *   Mechanism : S.1.5.4 Status Reporting Module
  *   Input     : IO.17 Verified Acknowledgment (internal, from F.2.5.3 over C.11; absent until the team acknowledges)
  *   Output    : IO.9 Dispatch Status (external, to X.2 Emergency Coordinator over C.2)
- *   Requirements: CRD 1.2.2, 1.3.2, 1.4.4 · SR.7   UC.1 step: UC.1.15
+ *   Requirements: CRD 1.2.2, 1.3.2, 1.4.4 · SR.7   UC.1 step: UC.1.20
  * Contract operation (contracts/api-v1.yaml):
  *   reportDispatchStatus(StatusQuery) -> 200 DispatchStatus
  */
