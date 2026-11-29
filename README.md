@@ -29,7 +29,7 @@ npm run generate:stubs   # regenerate contracts/generated/ after changing contra
 
 You can also open `frontend/index.html` directly from disk; it then runs the same route table in the page.
 
-### Claude rescue agent (UC.1.4 structuring and the UC.1.9 recommendation briefing)
+### Claude rescue agent (UC.1.6 structuring and the UC.1.11 recommendation briefing)
 
 ```bash
 export ANTHROPIC_API_KEY=...        # your own key; never commit it
@@ -79,18 +79,18 @@ action. If the AI triage contradicts what the caller said (TR.1 guardrail), the 
 
 | Method and path | UC.1 messages | Requirement |
 |-----------------|---------------|-------------|
-| `POST /api/distress-reports` (`channel: voice` transcript or text) | UC.1.1–1.3 | SR.1, SR.2 |
-| `POST /api/distress-reports/:id/incident` | UC.1.4 (Claude agent or stub) | SR.3 |
-| `PUT /api/teams/:teamId/status` | UC.1.6 Push Status Update | SR.10 |
-| `POST /api/incidents/:id/status-requests` | UC.1.5 Retrieve Latest Team Status | SR.10 |
-| `PUT /api/incidents/:id/team-status/:teamId` | UC.1.6 (refresh reply) | SR.10 |
+| `POST /api/distress-reports` (`channel: voice` transcript or text) | UC.1.1–1.4 | SR.1, SR.2 |
+| `POST /api/distress-reports/:id/incident` | UC.1.5–1.6 (Claude agent or stub) | SR.3 |
+| `PUT /api/teams/:teamId/status` | UC.1.8 Push Status Update | SR.10 |
+| `POST /api/incidents/:id/status-requests` | UC.1.7 Retrieve Latest Team Status | SR.10 |
+| `PUT /api/incidents/:id/team-status/:teamId` | UC.1.8 (refresh reply) | SR.10 |
 | `GET /api/timings`, `POST /api/timings/reset` | Instrumentation (Lab Manual 10.4) | — |
 | `GET /api/agent` | Agent status and spend (SyRD 2.5.1) | 2.5.1 |
-| `POST /api/incidents/:id/recommendation` | UC.1.7–1.10 | SR.4, SR.5, SR.10 |
-| `POST /api/recommendations/:id/approval` | UC.1.11 | SR.6 |
-| `POST /api/recommendations/:id/dispatch-order` | UC.1.12–1.13 (409 without approval) | SR.6, SR.8 |
-| `POST /api/dispatch-orders/:id/acknowledgment` | UC.1.14–1.15 | SR.9 |
-| `GET /api/dispatch-orders/:id/status` | UC.1.16–1.17 | SR.7 |
+| `POST /api/incidents/:id/recommendation` | UC.1.9–1.13 | SR.4, SR.5, SR.10 |
+| `POST /api/recommendations/:id/approval` | UC.1.14 | SR.6 |
+| `POST /api/recommendations/:id/dispatch-order` | UC.1.15–1.17 (409 without approval) | SR.6, SR.8 |
+| `POST /api/dispatch-orders/:id/acknowledgment` | UC.1.18–1.19 | SR.9 |
+| `GET /api/dispatch-orders/:id/status` | UC.1.20–1.21 | SR.7 |
 
 ### Internal interfaces (Lab 7, `contracts/api-v1.yaml`)
 

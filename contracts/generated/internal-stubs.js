@@ -73,7 +73,7 @@ var OPERATIONS = [
     "responses": {
       "202": "StatusRetrieval"
     },
-    "summary": "F.2.2 -> F.2.3 delivers IO.11 Incident Resource Needs; F.2.3 reads the latest status the Rescue Teams pushed (UC.1.5) and sends the optional external IO.3 Status Refresh Request only to stale teams"
+    "summary": "F.2.2 -> F.2.3 delivers IO.11 Incident Resource Needs; F.2.3 reads the latest status the Rescue Teams pushed (UC.1.7) and sends the optional external IO.3 Status Refresh Request only to stale teams"
   },
   {
     "operationId": "recommendResourceAssignment",

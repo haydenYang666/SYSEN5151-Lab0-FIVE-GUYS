@@ -9,7 +9,7 @@
  *   F.2.1 --IO.10--> F.2.2 --IO.11--> F.2.3 --IO.13--> F.2.4 --IO.14--> F.2.5
  *                        \--------------IO.12---------->/
  *
- * The public functions keep the UC.1 action names (UC.1.1–UC.1.17) so routes.js, the front end and the
+ * The public functions keep the UC.1 action names (UC.1.1–UC.1.21) so routes.js, the front end and the
  * acceptance checks are unchanged. Requirement IDs refer to SRD.1 (SR.x) and SyRD.1 (x.y.z).
  */
 (function (root) {
@@ -69,7 +69,7 @@
     // UC.1.1–UC.1.3 (F.2.1)
     function submitDistressReport(input) { return f['F.2.1'].submitDistressReport(input); }
 
-    // UC.1.4 (F.2.2): IO.10 F.2.1 -> F.2.2; F.2.2 returns IO.11 and IO.12.
+    // UC.1.6 (F.2.2): IO.10 F.2.1 -> F.2.2; F.2.2 returns IO.11 and IO.12.
     // agentOutput: the Claude agent's result for this report (server only); omitted -> keyword stub.
     function structureIncidentInformation(reportId, agentOutput) {
       var res = call('F.2.2', 'structureIncident', f['F.2.1'].registeredReport(reportId), agentOutput);
@@ -79,7 +79,7 @@
     }
 
     // UC.2.4–UC.2.5 (F.2.2): Manual Incident Details from the Emergency Coordinator (external input, X.2 -> F.2.2);
-    // F.2.2 validates them and returns IO.11 and IO.12 exactly as in UC.1.4, so UC.1.5 onward runs unchanged.
+    // F.2.2 validates them and returns IO.11 and IO.12 exactly as in UC.1.6, so UC.1.7 onward runs unchanged.
     function completeIncident(incidentId, details) {
       var res = f['F.2.2'].completeIncident(incidentId, details);
       if (res.status !== 201) return res;
@@ -87,7 +87,7 @@
       return { status: 201, body: f['F.2.2'].incidents[incidentId] };
     }
 
-    // UC.1.5 Retrieve Latest Team Status (F.2.3): IO.11 F.2.2 -> F.2.3
+    // UC.1.7 Retrieve Latest Team Status (F.2.3): IO.11 F.2.2 -> F.2.3
     function retrieveLatestTeamStatus(incidentId) {
       var flows = inTransit[incidentId];
       if (!flows) throw new GuardError('SR.10', 'Incident ' + incidentId + ' has not been structured.');
@@ -95,12 +95,12 @@
       return res.body;
     }
 
-    // UC.1.6 Push Status Update (F.2.3): external IO.4 pushed by the Rescue Team at any time
+    // UC.1.8 Push Status Update (F.2.3): external IO.4 pushed by the Rescue Team at any time
     function pushStatusUpdate(teamId, status) { return f['F.2.3'].pushStatusUpdate(teamId, status); }
     // Same push, answering a Status Refresh Request (IO.3) for one incident
     function provideResourceStatus(incidentId, teamId, status) { return f['F.2.3'].provideResourceStatus(incidentId, teamId, status); }
 
-    // UC.1.8–UC.1.9 (F.2.4): IO.13 F.2.3 -> F.2.4 and IO.12 F.2.2 -> F.2.4; IO.14 F.2.4 -> F.2.5
+    // UC.1.10–UC.1.11 (F.2.4): IO.13 F.2.3 -> F.2.4 and IO.12 F.2.2 -> F.2.4; IO.14 F.2.4 -> F.2.5
     function presentDispatchRecommendation(incidentId) {
       var flows = inTransit[incidentId];
       if (!flows) throw new GuardError('SR.4', 'Incident ' + incidentId + ' has not been structured.');
@@ -112,23 +112,23 @@
       return res.body.dispatchRecommendation;
     }
 
-    // UC.1.10 Review Dispatch Recommendation (X.2 Emergency Coordinator) — logged only
+    // UC.1.13 Review Dispatch Recommendation (X.2 Emergency Coordinator) — logged only
     function reviewDispatchRecommendation(recId) {
-      ctx.log('UC.1.10', 'Coordinator', 'Recommendation ' + recId + ' opened for review.', ['N.4']);
+      ctx.log('UC.1.13', 'Coordinator', 'Recommendation ' + recId + ' opened for review.', ['N.4']);
       return f['F.2.4'].recommendations[recId];
     }
 
-    // UC.1.11–UC.1.15 (F.2.5)
+    // UC.1.14–UC.1.19 (F.2.5)
     function approveResourceAssignment(recId, by) { return f['F.2.5'].approveResourceAssignment(recId, by); }
     function issueDispatchOrder(recId) { return f['F.2.5'].issueDispatchOrder(recId); }
     function acknowledgeDispatchOrder(orderId, teamId) { return f['F.2.5'].acknowledgeDispatchOrder(orderId, teamId); }
 
-    // UC.1.16 Present Dispatch Status (F.2.5, IO.9) -> UC.1.17 Review Dispatch Status (X.2) — SR.7 / N.6
+    // UC.1.20 Present Dispatch Status (F.2.5, IO.9) -> UC.1.21 Review Dispatch Status (X.2) — SR.7 / N.6
     function presentDispatchStatus(orderId) { return f['F.2.5'].presentDispatchStatus(orderId); }
     function reviewDispatchStatus(orderId) {
       var s = presentDispatchStatus(orderId);
-      ctx.log('UC.1.16', 'RescuTech', 'Status for ' + orderId + ' shown to coordinator: ' + s.label + '.', ['SR.7']);
-      ctx.log('UC.1.17', 'Coordinator', 'Coordinator reviewed status of ' + orderId + '.', ['SR.7', 'N.6']);
+      ctx.log('UC.1.20', 'RescuTech', 'Status for ' + orderId + ' shown to coordinator: ' + s.label + '.', ['SR.7']);
+      ctx.log('UC.1.21', 'Coordinator', 'Coordinator reviewed status of ' + orderId + '.', ['SR.7', 'N.6']);
       return s;
     }
 

@@ -126,8 +126,8 @@ Promise.resolve()
     var x = api(slow);
     return runToRecommendation(x.api).then(function () {
       var spans = x.api.handle('GET', '/api/timings').body;
-      var s = spans.filter(function (p) { return p.kind === 'agent' && p.uc === 'UC.1.4'; })[0];
-      var b = spans.filter(function (p) { return p.kind === 'agent' && p.uc === 'UC.1.9'; })[0];
+      var s = spans.filter(function (p) { return p.kind === 'agent' && p.uc === 'UC.1.6'; })[0];
+      var b = spans.filter(function (p) { return p.kind === 'agent' && p.uc === 'UC.1.11'; })[0];
       ok(s && s.ms >= 15, 'structuring span missing or too short');
       ok(b && b.ms >= 15, 'briefing span missing or too short');
       ok(spans.some(function (p) { return p.kind === 'route' && p.uc === 'UC.1.2'; }), 'intake span missing');

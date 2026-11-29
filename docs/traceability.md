@@ -1,7 +1,7 @@
 # Traceability — need → requirement → model → code → test
 
 IDs refer to Innoslate project 584: UN.1 needs, SRD.1 stakeholder requirements (SR.x), SyRD.1 system requirements,
-the S.1.5 Component Requirements Document (CRD), the UC.1 Action Diagram (UC.1.1–UC.1.17) and the IDEF0 diagrams of
+the S.1.5 Component Requirements Document (CRD), the UC.1 Action Diagram (UC.1.1–UC.1.21) and the IDEF0 diagrams of
 F.2 (first level) and F.2.5 (second level). This file is the trace; the product interface
 deliberately shows none of it (course rule for the final demo).
 
@@ -15,11 +15,11 @@ Modules exchange internal flows only through operations of `contracts/api-v1.yam
 
 | Function ID | Function | Asset (mechanism) | Module path | Contract operation · internal flows | UC.1 steps |
 |---|---|---|---|---|---|
-| F.2.5 | Manage Dispatch Orders | S.1.5 Dispatch Management Subsystem | `rescutech-orchestrator/functions/f2-5-manage-dispatch-orders.js` | `acceptProposedAssignment` · IO.14 in | UC.1.11–UC.1.16 |
-| F.2.5.1 | Compile Authorized Dispatch Order | S.1.5.1 Dispatch Authorization Module | `rescutech-orchestrator/functions/f2-5-1-compile-authorized-dispatch-order.js` | `compileAuthorizedDispatchOrder` · IO.15 out (control IO.6) | UC.1.12 |
-| F.2.5.2 | Issue Dispatch Order | S.1.5.2 Order Transmission Module | `rescutech-orchestrator/functions/f2-5-2-issue-dispatch-order.js` | `issueDispatchOrder` · IO.15 in, IO.16 out (external IO.7) | UC.1.13 |
-| F.2.5.3 | Verify Dispatch Acknowledgment | S.1.5.3 Acknowledgment Verification Module | `rescutech-orchestrator/functions/f2-5-3-verify-dispatch-acknowledgment.js` | `verifyDispatchAcknowledgment` · IO.16 in, IO.17 out (external IO.8) | UC.1.15 |
-| F.2.5.4 | Report Dispatch Status | S.1.5.4 Status Reporting Module | `rescutech-orchestrator/functions/f2-5-4-report-dispatch-status.js` | `reportDispatchStatus` · IO.17 in (external IO.9) | UC.1.16 |
+| F.2.5 | Manage Dispatch Orders | S.1.5 Dispatch Management Subsystem | `rescutech-orchestrator/functions/f2-5-manage-dispatch-orders.js` | `acceptProposedAssignment` · IO.14 in | UC.1.14–UC.1.20 |
+| F.2.5.1 | Compile Authorized Dispatch Order | S.1.5.1 Dispatch Authorization Module | `rescutech-orchestrator/functions/f2-5-1-compile-authorized-dispatch-order.js` | `compileAuthorizedDispatchOrder` · IO.15 out (control IO.6) | UC.1.15 |
+| F.2.5.2 | Issue Dispatch Order | S.1.5.2 Order Transmission Module | `rescutech-orchestrator/functions/f2-5-2-issue-dispatch-order.js` | `issueDispatchOrder` · IO.15 in, IO.16 out (external IO.7) | UC.1.16 |
+| F.2.5.3 | Verify Dispatch Acknowledgment | S.1.5.3 Acknowledgment Verification Module | `rescutech-orchestrator/functions/f2-5-3-verify-dispatch-acknowledgment.js` | `verifyDispatchAcknowledgment` · IO.16 in, IO.17 out (external IO.8) | UC.1.19 |
+| F.2.5.4 | Report Dispatch Status | S.1.5.4 Status Reporting Module | `rescutech-orchestrator/functions/f2-5-4-report-dispatch-status.js` | `reportDispatchStatus` · IO.17 in (external IO.9) | UC.1.20 |
 
 Each second-level module states its function ID, mechanism and ICOMs in its header and exposes one function whose
 signature is built from them, for example F.2.5.1 `compile(proposedAssignment /* I IO.14 */, dispatchApproval /* C IO.6 */)
@@ -72,14 +72,14 @@ C.3, C.4). Not yet built, so not tested: CRD 2.2.2 (offline acknowledgment queue
 |------|-------------|---------------------------|------|-------|
 | N.1 | SR.1 | UC.1.1 Call Emergency Line (voice transcript, text fallback) | `submitDistressReport()` (`channel`) | N.1 / SR.1 tests |
 | N.2 | SR.2 | UC.1.2 Answer and Transcribe Call, UC.1.3 Confirm Report Details | `registerDistressReport()` | N.2 / SR.2 test |
-| N.3 | SR.3 | UC.1.4 Structure Incident Information | `structureIncidentInformation()` → `incident-structuring-agent/agent.js` (Claude) or `agent.stub.js` (fallback) | N.3 / SR.3 test; `tests/agent.spec.js` A.1–A.3 |
-| N.4 | SR.4 | UC.1.8 Evaluate Resource Suitability, UC.1.9 Present Dispatch Recommendation | F.2.4 `recommendResourceAssignment()` (`functions/f2-4-…`), via `presentDispatchRecommendation()` | N.4 / SR.4 test |
-| N.4 | SR.5 | UC.1.9, UC.1.10 Review Dispatch Recommendation | `rec.rationale`, `reviewDispatchRecommendation()` | N.4 / SR.5 test |
-| N.5 | SR.6 | UC.1.11 Approve Resource Assignment, UC.1.12 Compile Authorized Dispatch Order, UC.1.13 Issue Dispatch Order | `approveResourceAssignment()`, guard in `issueDispatchOrder()` | N.5 / SR.6 tests |
-| N.6 | SR.7 | UC.1.16 Present Dispatch Status, UC.1.17 Review Dispatch Status | `presentDispatchStatus()`, `reviewDispatchStatus()` | N.6 / SR.7 test |
-| N.7 | SR.8 | UC.1.13 Issue Dispatch Order | `order.location`, `order.task` | N.7 / SR.8 test |
-| N.6 | SR.9 | UC.1.14 Acknowledge Dispatch Order, UC.1.15 Verify Dispatch Acknowledgment | `acknowledgeDispatchOrder()`, `verifyDispatchAcknowledgment()` | N.6 / SR.9 test |
-| N.8 | SR.10 | UC.1.5 Retrieve Latest Team Status, UC.1.6 Push Status Update, UC.1.7 Update Resource Availability | `retrieveLatestTeamStatus()`, `pushStatusUpdate()`, `getCurrentResourceAvailability()` → `resource-status-source/teams.stub.js` | N.8 / SR.10 test |
+| N.3 | SR.3 | UC.1.6 Structure Incident Information | `structureIncidentInformation()` → `incident-structuring-agent/agent.js` (Claude) or `agent.stub.js` (fallback) | N.3 / SR.3 test; `tests/agent.spec.js` A.1–A.3 |
+| N.4 | SR.4 | UC.1.10 Evaluate Resource Suitability, UC.1.11 Present Dispatch Recommendation | F.2.4 `recommendResourceAssignment()` (`functions/f2-4-…`), via `presentDispatchRecommendation()` | N.4 / SR.4 test |
+| N.4 | SR.5 | UC.1.11, UC.1.13 Review Dispatch Recommendation | `rec.rationale`, `reviewDispatchRecommendation()` | N.4 / SR.5 test |
+| N.5 | SR.6 | UC.1.14 Approve Resource Assignment, UC.1.15 Compile Authorized Dispatch Order, UC.1.16 Issue Dispatch Order | `approveResourceAssignment()`, guard in `issueDispatchOrder()` | N.5 / SR.6 tests |
+| N.6 | SR.7 | UC.1.20 Present Dispatch Status, UC.1.21 Review Dispatch Status | `presentDispatchStatus()`, `reviewDispatchStatus()` | N.6 / SR.7 test |
+| N.7 | SR.8 | UC.1.16 Issue Dispatch Order | `order.location`, `order.task` | N.7 / SR.8 test |
+| N.6 | SR.9 | UC.1.18 Acknowledge Dispatch Order, UC.1.19 Verify Dispatch Acknowledgment | `acknowledgeDispatchOrder()`, `verifyDispatchAcknowledgment()` | N.6 / SR.9 test |
+| N.8 | SR.10 | UC.1.7 Retrieve Latest Team Status, UC.1.8 Push Status Update, UC.1.9 Update Resource Availability | `retrieveLatestTeamStatus()`, `pushStatusUpdate()`, `getCurrentResourceAvailability()` → `resource-status-source/teams.stub.js` | N.8 / SR.10 test |
 | N.9 | SR.11 | Delivery documentation (not an operational step) | README "Intended use, limitations, and responsibilities" | Review |
 | N.10 | SR.12 | Delivery checks (not an operational step) | `tests/acceptance.spec.js`, `.github/workflows/tests.yml` | CI |
 
@@ -88,7 +88,7 @@ C.3, C.4). Not yet built, so not tested: CRD 2.2.2 (offline acknowledgment queue
 **N.5** "Emergency Coordinators need to retain final authority over resource dispatch decisions"
 → **SR.6** "RescuTech shall issue a dispatch order only after the Emergency Coordinator has approved the
 corresponding resource assignment"
-→ **UC.1.11 → UC.1.12 → UC.1.13** (Dispatch Approval triggers Compile Authorized Dispatch Order, whose IO.15 triggers Issue Dispatch Order)
+→ **UC.1.14 → UC.1.15 → UC.1.16** (Dispatch Approval triggers Compile Authorized Dispatch Order, whose IO.15 triggers Issue Dispatch Order)
 → guard in `issueDispatchOrder()`; in the demo, "Send order without approval" returns 409 from `POST /api/recommendations/:id/dispatch-order` and the sequence diagram shows the blocked message.
 
 ## No capability without a model counterpart
@@ -103,9 +103,9 @@ The revised UC.1 and the alternative UC.4 are in Innoslate project 584. Code fol
 | Model element | Code | Check |
 |---|---|---|
 | UC.1.1–UC.1.3 voice intake (C.1, IO.1, IO.2, S.1.1) | `f2-1-register-distress-reports.js` `channel: voice`, transcript input (ADR 0005) | acceptance N.1, N.2 |
-| UC.1.5 Retrieve Latest Team Status; IO.3 Status Refresh Request (optional) | `f2-3-…` `retrieveLatestTeamStatus()`, contract op `retrieveLatestTeamStatus` (v1.2.0) | contract C.1–C.5 |
-| UC.1.6 Push Status Update; IO.4 optional for UC.1.7 | `pushStatusUpdate()`, `PUT /api/teams/:teamId/status` | acceptance N.8 |
-| UC.1.4 / UC.1.9 Claude calls (S.1.2, S.1.4) | `incident-structuring-agent/agent.js`, called from `routes.handleAsync` | `tests/agent.spec.js` A.1–A.7 |
+| UC.1.7 Retrieve Latest Team Status; IO.3 Status Refresh Request (optional) | `f2-3-…` `retrieveLatestTeamStatus()`, contract op `retrieveLatestTeamStatus` (v1.2.0) | contract C.1–C.5 |
+| UC.1.8 Push Status Update; IO.4 optional for UC.1.9 | `pushStatusUpdate()`, `PUT /api/teams/:teamId/status` | acceptance N.8 |
+| UC.1.6 / UC.1.11 Claude calls (S.1.2, S.1.4) | `incident-structuring-agent/agent.js`, called from `routes.handleAsync` | `tests/agent.spec.js` A.1–A.7 |
 | Participant boundaries of the UC.1 sequence diagram | timing spans in `routes.js` / `workflow.js call()`, `GET /api/timings` | A.6; `scripts/measure-uc1.js` |
-| UC.2 Coordinator Completes an Incident the AI Could Not Structure (UC.2.1 Call Emergency Line; UC.2.2 Answer, Transcribe and Register Call; UC.2.3 Structure Incident and Hold for Review (IO.18 Manual Handling Notice); UC.2.4 Enter Manual Incident Details (IO.19); UC.2.5 Validate and Register Manual Incident; UC.2.6 Present Dispatch Recommendation; then UC.1.10–UC.1.17) | `f2-2-…` `completeIncident()`, `workflow.completeIncident()`, `POST /api/incidents/:id/details`; console "Coordinator review" form | `tests/uc2.spec.js` U.1–U.4 |
+| UC.2 Coordinator Completes an Incident the AI Could Not Structure (UC.2.1 Call Emergency Line; UC.2.2 Answer, Transcribe and Register Call; UC.2.3 Structure Incident and Hold for Review (IO.18 Manual Handling Notice); UC.2.4 Enter Manual Incident Details (IO.19); UC.2.5 Validate and Register Manual Incident; UC.2.6 Present Dispatch Recommendation; then UC.1.13–UC.1.21) | `f2-2-…` `completeIncident()`, `workflow.completeIncident()`, `POST /api/incidents/:id/details`; console "Coordinator review" form | `tests/uc2.spec.js` U.1–U.4 |
 | UC.4 Conventional 911 CAD Dispatch (alternative) | none: model-only comparison scenario | — |

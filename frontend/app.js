@@ -603,7 +603,7 @@
     next: function () { return goStep(view + 1); },
     call: function () { if (phone) { phoneUser = null; phone.setWords(SAMPLE.location, SAMPLE.description); phone.start(); } return Promise.resolve(); },
     callunclear: function () { if (phone) { phoneUser = null; phone.setWords(UNCLEAR.location, UNCLEAR.description); phone.start(); } return Promise.resolve(); },
-    // UC.2.4 -> UC.2.5: send the coordinator's details; on success the call continues at UC.1.5 as in UC.1.
+    // UC.2.4 -> UC.2.5: send the coordinator's details; on success the call continues at UC.1.7 as in UC.1.
     details: function () {
       var f = $('cform'); if (!f) return Promise.resolve();
       var val = function (k) { var x = f.querySelector('[data-cf="' + k + '"]'); return x ? x.value : ''; };
@@ -630,7 +630,7 @@
     },
     status: function () {
       var teams = teamsNow();
-      // UC.1.6: teams whose switch was changed push their new status; then UC.1.5 reads the latest status.
+      // UC.1.8: teams whose switch was changed push their new status; then UC.1.7 reads the latest status.
       return teams.reduce(function (p, t) {
         return p.then(function () { return api('PUT', '/api/teams/' + t.id + '/status', { available: t.available, zoneKey: t.zoneKey, capabilities: t.capabilities }); });
       }, Promise.resolve()).then(function () {

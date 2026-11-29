@@ -42,13 +42,14 @@
       report.id = id;
       report.registeredAt = ctx.now();
       reports[id] = report;
-      ctx.log('UC.1.2', 'RescuTech', (report.channel === 'voice' ? 'Call answered and transcribed; report ' : 'Report ') + id + ' registered.', ['SR.2', '2.1.8']);
+      ctx.log('UC.1.2', 'RescuTech', (report.channel === 'voice' ? 'Call answered and transcribed for report ' : 'Text report received as ') + id + '.', ['SR.1', '2.1.8']);
       var receipt = {
         reportId: id,
         message: 'Your report ' + id + ' has been registered. This confirms registration only; ' +
                  'it does not mean a team has been assigned or dispatched.'
       };
       ctx.log('UC.1.3', 'Citizen', (report.channel === 'voice' ? 'Report details read back to the caller and confirmed for ' : 'Registration receipt delivered for ') + id + '.', ['SR.2', 'N.2']);
+      ctx.log('UC.1.4', 'RescuTech', 'Report ' + id + ' registered and passed to incident structuring.', ['SR.2']);
       return { ok: true, report: report, receipt: receipt };
     }
 

@@ -2,7 +2,7 @@
  * F.2.2 Structure Incident Information (first-level function of F.2, Innoslate project 584).
  *   Inputs : IO.10 Registered Report (internal, from F.2.1)
  *   Outputs: IO.11 Incident Resource Needs (to F.2.3); IO.12 Structured Incident (to F.2.4)
- *   Satisfies: 2.3.1, 2.3.3   UC.1 step: UC.1.4   Mitigates: TR.1 (docs/risks.md)
+ *   Satisfies: 2.3.1, 2.3.3   UC.1 step: UC.1.6   Mitigates: TR.1 (docs/risks.md)
  *   UC.2 (Coordinator Completes an Incident the AI Could Not Structure): UC.2.4 Manual Incident Details in from the
  *   Emergency Coordinator (external input), UC.2.5 Validate and Register Manual Incident; IO.11 and IO.12 out as in UC.1.
  * Contract operation (contracts/api-v1.yaml): structureIncident(RegisteredReport) -> 201 StructuringResult | 422 Error
@@ -58,18 +58,19 @@
       var mismatch = !reason && agentOutput ? inconsistencyReason(structured, registeredReport) : null;
       if (mismatch) {
         incidents[id] = manualRecord(id, registeredReport, 'model output inconsistent with report');
-        ctx.log('UC.1.4', 'RescuTech', 'Incident ' + id + ' needs manual handling: ' + mismatch + '.', ['TR.1', '2.3.3'], 'warn');
+        ctx.log('UC.1.6', 'RescuTech', 'Incident ' + id + ' needs manual handling: ' + mismatch + '.', ['TR.1', '2.3.3'], 'warn');
         return { status: 422, body: { error: 'Model output inconsistent with report: ' + mismatch, rule: 'TR.1', incidentId: id } };
       }
       if (reason) {
         incidents[id] = manualRecord(id, registeredReport, 'model output invalid');
-        ctx.log('UC.1.4', 'RescuTech', 'Incident ' + id + ' needs manual handling: model output invalid (' + reason + ').', ['2.3.1', '2.3.3'], 'warn');
+        ctx.log('UC.1.6', 'RescuTech', 'Incident ' + id + ' needs manual handling: model output invalid (' + reason + ').', ['2.3.1', '2.3.3'], 'warn');
         return { status: 422, body: { error: 'Model output invalid: ' + reason, rule: '2.3.1', incidentId: id } };
       }
       var incident = Object.assign({ id: id, reportId: registeredReport.reportId, status: 'STRUCTURED' }, structured);
       incidents[id] = incident;
+      ctx.log('UC.1.5', 'RescuTech', 'Incident resource needs for ' + id + ' sent to resource status.', ['SR.10']);
       var missingNote = incident.missing.length ? ' Missing fields flagged: ' + incident.missing.join(', ') + '.' : '';
-      ctx.log('UC.1.4', 'RescuTech', 'Incident ' + id + ' structured from ' + registeredReport.reportId + (agentOutput ? ' [' + (structured.source || 'agent') + '].' : ' [stub].') + missingNote,
+      ctx.log('UC.1.6', 'RescuTech', 'Incident ' + id + ' structured from ' + registeredReport.reportId + (agentOutput ? ' [' + (structured.source || 'agent') + '].' : ' [stub].') + missingNote,
               ['SR.3', 'N.3'], incident.missing.length ? 'warn' : 'ok');
       return flows(incident);
     }

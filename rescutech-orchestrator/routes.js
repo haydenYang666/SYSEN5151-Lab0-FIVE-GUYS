@@ -5,7 +5,7 @@
  * when no server is running, so both paths execute identical code.
  *
  * handleAsync() is used by server.js only. When the server has a Claude agent (opts.agent, see
- * incident-structuring-agent/agent.js) it runs the agent before UC.1.4 and adds the AI briefing after UC.1.9.
+ * incident-structuring-agent/agent.js) it runs the agent before UC.1.6 and adds the AI briefing after UC.1.11.
  * Without an agent, handleAsync() gives exactly the same result as handle().
  */
 (function (root) {
@@ -19,10 +19,10 @@
     var hr = function () { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); };
     var spans = [];
     var CONTRACT_STAGE = {
-      structureIncident: ['UC.1.4', 'S.1.2 Incident Structuring', 'validate structured incident'],
-      retrieveLatestTeamStatus: ['UC.1.5', 'S.1.3 Resource Status', 'retrieve latest team status'],
-      getCurrentResourceAvailability: ['UC.1.7', 'S.1.3 Resource Status', 'update resource availability'],
-      recommendResourceAssignment: ['UC.1.8', 'S.1.4 Recommendation', 'evaluate resource suitability']
+      structureIncident: ['UC.1.6', 'S.1.2 Incident Structuring', 'validate structured incident'],
+      retrieveLatestTeamStatus: ['UC.1.7', 'S.1.3 Resource Status', 'retrieve latest team status'],
+      getCurrentResourceAvailability: ['UC.1.9', 'S.1.3 Resource Status', 'update resource availability'],
+      recommendResourceAssignment: ['UC.1.10', 'S.1.4 Recommendation', 'evaluate resource suitability']
     };
     function span(kind, name, uc, participant, start, end, extra) {
       var s = { kind: kind, name: name, uc: uc, participant: participant, start: start, end: end, ms: Math.round((end - start) * 1000) / 1000 };
@@ -68,11 +68,11 @@
       ['POST', '/api/transcriptions', ['UC.1.2'], function () {
         return { status: 503, body: { error: 'Speech-to-text is not available; please type the report.', fallback: 'typed' } };
       }],
-      ['POST', '/api/distress-reports', ['UC.1.1', 'UC.1.2', 'UC.1.3'], function (p, b) {
+      ['POST', '/api/distress-reports', ['UC.1.1', 'UC.1.2', 'UC.1.3', 'UC.1.4'], function (p, b) {
         var r = wf.submitDistressReport(b || {});
         return r.ok ? { status: 201, body: r } : { status: 422, body: { error: r.error, rule: 'SR.1' } };
       }],
-      ['POST', '/api/distress-reports/:id/incident', ['UC.1.4'], function (p, b, agentOutput) {
+      ['POST', '/api/distress-reports/:id/incident', ['UC.1.5', 'UC.1.6'], function (p, b, agentOutput) {
         if (!wf.state.reports[p.id]) return { status: 404, body: { error: 'Unknown report ' + p.id } };
         var inc = wf.structureIncidentInformation(p.id, agentOutput);
         return inc.error ? { status: 422, body: inc } : { status: 201, body: inc };
@@ -81,36 +81,36 @@
       ['POST', '/api/incidents/:id/details', ['UC.2.4', 'UC.2.5'], function (p, b) {
         return wf.completeIncident(p.id, b || {});
       }],
-      // UC.1.6 Push Status Update: a Rescue Team pushes its status whenever it changes (IO.4, optional flow)
-      ['PUT', '/api/teams/:teamId/status', ['UC.1.6'], function (p, b) {
+      // UC.1.8 Push Status Update: a Rescue Team pushes its status whenever it changes (IO.4, optional flow)
+      ['PUT', '/api/teams/:teamId/status', ['UC.1.8'], function (p, b) {
         var t = wf.pushStatusUpdate(p.teamId, b || {});
         return t ? { status: 200, body: t } : { status: 404, body: { error: 'Unknown team ' + p.teamId } };
       }],
-      // UC.1.5 Retrieve Latest Team Status; IO.3 Status Refresh Request goes only to stale teams
-      ['POST', '/api/incidents/:id/status-requests', ['UC.1.5'], function (p) {
+      // UC.1.7 Retrieve Latest Team Status; IO.3 Status Refresh Request goes only to stale teams
+      ['POST', '/api/incidents/:id/status-requests', ['UC.1.7'], function (p) {
         return guard(function () { return { status: 202, body: wf.retrieveLatestTeamStatus(p.id) }; });
       }],
-      // UC.1.6 for one incident: a stale team answering the Status Refresh Request (same push)
-      ['PUT', '/api/incidents/:id/team-status/:teamId', ['UC.1.6'], function (p, b) {
+      // UC.1.8 for one incident: a stale team answering the Status Refresh Request (same push)
+      ['PUT', '/api/incidents/:id/team-status/:teamId', ['UC.1.8'], function (p, b) {
         return { status: 200, body: wf.provideResourceStatus(p.id, p.teamId, b || {}) };
       }],
-      ['POST', '/api/incidents/:id/recommendation', ['UC.1.7', 'UC.1.8', 'UC.1.9', 'UC.1.10'], function (p) {
+      ['POST', '/api/incidents/:id/recommendation', ['UC.1.9', 'UC.1.10', 'UC.1.11', 'UC.1.12', 'UC.1.13'], function (p) {
         return guard(function () {
           var rec = wf.presentDispatchRecommendation(p.id);
           wf.reviewDispatchRecommendation(rec.id);
           return { status: 201, body: rec };
         });
       }],
-      ['POST', '/api/recommendations/:id/approval', ['UC.1.11'], function (p, b) {
+      ['POST', '/api/recommendations/:id/approval', ['UC.1.14'], function (p, b) {
         return guard(function () { return { status: 201, body: wf.approveResourceAssignment(p.id, (b && b.by) || 'Emergency Coordinator') }; });
       }],
-      ['POST', '/api/recommendations/:id/dispatch-order', ['UC.1.12', 'UC.1.13'], function (p) {
+      ['POST', '/api/recommendations/:id/dispatch-order', ['UC.1.15', 'UC.1.16', 'UC.1.17'], function (p) {
         return guard(function () { return { status: 201, body: wf.issueDispatchOrder(p.id) }; });
       }],
-      ['POST', '/api/dispatch-orders/:id/acknowledgment', ['UC.1.14', 'UC.1.15'], function (p, b) {
+      ['POST', '/api/dispatch-orders/:id/acknowledgment', ['UC.1.18', 'UC.1.19'], function (p, b) {
         return guard(function () { return { status: 200, body: wf.acknowledgeDispatchOrder(p.id, b && b.teamId) }; });
       }],
-      ['GET', '/api/dispatch-orders/:id/status', ['UC.1.16', 'UC.1.17'], function (p) {
+      ['GET', '/api/dispatch-orders/:id/status', ['UC.1.20', 'UC.1.21'], function (p) {
         return { status: 200, body: wf.reviewDispatchStatus(p.id) };
       }]
     ];
@@ -139,14 +139,14 @@
     // Route -> UC.1 step and participant on the sequence diagram (system side only; human steps are not timed)
     var ROUTE_STAGE = {
       'POST /api/distress-reports': ['UC.1.2', 'S.1.1 Report Intake', 'answer, transcribe and register report'],
-      'POST /api/distress-reports/:id/incident': ['UC.1.4', 'S.1.2 Incident Structuring', 'structure incident (route total)'],
-      'POST /api/incidents/:id/status-requests': ['UC.1.5', 'S.1.3 Resource Status', 'retrieve latest team status (route total)'],
-      'PUT /api/teams/:teamId/status': ['UC.1.6', 'X.3 Rescue Team -> S.1.3', 'push status update'],
-      'POST /api/incidents/:id/recommendation': ['UC.1.7-UC.1.9', 'S.1.3 / S.1.4', 'availability, evaluation and recommendation (route total)'],
-      'POST /api/recommendations/:id/approval': ['UC.1.11', 'X.2 Coordinator -> S.1.5', 'record approval'],
-      'POST /api/recommendations/:id/dispatch-order': ['UC.1.13', 'S.1.5.1-S.1.5.2 Dispatch Management', 'compile and issue dispatch order'],
-      'POST /api/dispatch-orders/:id/acknowledgment': ['UC.1.15', 'S.1.5.3 Acknowledgment Verification', 'verify dispatch acknowledgment'],
-      'GET /api/dispatch-orders/:id/status': ['UC.1.16', 'S.1.5.4 Status Reporting', 'present dispatch status']
+      'POST /api/distress-reports/:id/incident': ['UC.1.6', 'S.1.2 Incident Structuring', 'structure incident (route total)'],
+      'POST /api/incidents/:id/status-requests': ['UC.1.7', 'S.1.3 Resource Status', 'retrieve latest team status (route total)'],
+      'PUT /api/teams/:teamId/status': ['UC.1.8', 'X.3 Rescue Team -> S.1.3', 'push status update'],
+      'POST /api/incidents/:id/recommendation': ['UC.1.9-UC.1.11', 'S.1.3 / S.1.4', 'availability, evaluation and recommendation (route total)'],
+      'POST /api/recommendations/:id/approval': ['UC.1.14', 'X.2 Coordinator -> S.1.5', 'record approval'],
+      'POST /api/recommendations/:id/dispatch-order': ['UC.1.16', 'S.1.5.1-S.1.5.2 Dispatch Management', 'compile and issue dispatch order'],
+      'POST /api/dispatch-orders/:id/acknowledgment': ['UC.1.19', 'S.1.5.3 Acknowledgment Verification', 'verify dispatch acknowledgment'],
+      'GET /api/dispatch-orders/:id/status': ['UC.1.20', 'S.1.5.4 Status Reporting', 'present dispatch status']
     };
     function run(hit, body, extra, t0) {
       var start = t0 === undefined ? hr() : t0;
@@ -165,7 +165,7 @@
 
     function agentLog(uc, text, kind) { wf.state.log.push({ time: new Date(), uc: uc, actor: 'RescuTech', text: text, refs: ['2.3.1', '2.3.3', '2.5.1'], kind: kind || 'warn' }); }
 
-    // Server path: same routes, with the Claude agent around UC.1.4 and UC.1.9.
+    // Server path: same routes, with the Claude agent around UC.1.6 and UC.1.11.
     function handleAsync(method, path, body) {
       var hit = find(method, path);
       if (!hit) return Promise.resolve({ status: 404, body: { error: 'No route for ' + method + ' ' + path } });
@@ -183,10 +183,10 @@
       if (agent && pattern === '/api/distress-reports/:id/incident' && wf.state.reports[hit.params.id]) {
         var rr = wf.registeredReport(hit.params.id);
         return agent.structure({ location: rr.location, description: rr.description }).then(function (out) {
-          span('agent', 'Claude structuring call', 'UC.1.4', 'S.1.2 Incident Structuring', t0, hr(),
+          span('agent', 'Claude structuring call', 'UC.1.6', 'S.1.2 Incident Structuring', t0, hr(),
                { outcome: out && out.unavailable ? 'unavailable' : (out && out.invalid ? 'invalid' : 'ok') });
           if (out && out.unavailable) {
-            agentLog('UC.1.4', 'Claude agent unavailable (' + out.unavailable + '); keyword rules used instead.');
+            agentLog('UC.1.6', 'Claude agent unavailable (' + out.unavailable + '); keyword rules used instead.');
             return run(hit, body, undefined, t0);
           }
           return run(hit, body, out, t0);
@@ -197,11 +197,11 @@
         var rec = res.body, inc = wf.state.incidents[rec.incidentId];
         var tb = hr();
         return agent.explain(rec, inc).then(function (out) {
-          span('agent', 'Claude briefing call', 'UC.1.9', 'S.1.4 Recommendation', tb, hr(), { outcome: out.briefing ? 'ok' : 'withheld' });
+          span('agent', 'Claude briefing call', 'UC.1.11', 'S.1.4 Recommendation', tb, hr(), { outcome: out.briefing ? 'ok' : 'withheld' });
           if (out.briefing) { rec.briefing = out.briefing; rec.briefingSource = agent.status().model; }
-          else agentLog('UC.1.9', 'AI briefing withheld (' + out.error + '); rule-based rationale shown only.');
+          else agentLog('UC.1.11', 'AI briefing withheld (' + out.error + '); rule-based rationale shown only.');
           var last = spans[spans.length - 2];
-          if (last && last.kind === 'route' && last.uc === 'UC.1.7-UC.1.9') { last.end = hr(); last.ms = Math.round((last.end - last.start) * 1000) / 1000; }
+          if (last && last.kind === 'route' && last.uc === 'UC.1.9-UC.1.11') { last.end = hr(); last.ms = Math.round((last.end - last.start) * 1000) / 1000; }
           return res;
         });
       }

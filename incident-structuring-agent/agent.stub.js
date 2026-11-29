@@ -1,7 +1,7 @@
 /*
  * STUB — Incident structuring (stands in for the language-model agent).
  *
- * Model link : UC.1.4 Structure Incident Information (performed by S.1 RescuTech)
+ * Model link : UC.1.6 Structure Incident Information (performed by S.1 RescuTech)
  * Requirement: SR.3 — present location and assistance needs in a structured form;
  *              undetermined fields are marked as missing.
  * Why a stub : the language-model call and its response contract are scheduled for a
