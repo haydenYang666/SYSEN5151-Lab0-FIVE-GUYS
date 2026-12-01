@@ -17,15 +17,45 @@ operational workflow ends when that acknowledgment is recorded and shown to the 
 Acknowledgment does not confirm departure, arrival, or rescue completion; physical rescue remains outside
 the software boundary.
 
-## 2. Run the walking skeleton
+## 2. Run it on a clean machine
+
+Tested on a fresh Linux container with Node 22 and nothing else installed (2026-12-01). The repository has **no
+npm dependencies**, so there is nothing to install and nothing to pin besides Node itself (`engines: node >= 18`;
+CI uses Node 20).
 
 ```bash
-npm start          # http://localhost:3000  — front end + REST API, no dependencies (Node 18+)
-npm test           # 12 need-linked acceptance checks + 5 contract checks + 17 F.2.5 requirement checks + 7 agent checks (mocked API)
-npm run test:py    # the same 17 requirement checks as pytest tests, one per requirement ID (needs pytest)
-# CI (.github/workflows/tests.yml) runs all of them on every push
+git clone https://github.com/haydenYang666/SYSEN5151-Lab0-FIVE-GUYS.git
+cd SYSEN5151-Lab0-FIVE-GUYS
+npm test           # 61 checks, all with mocked APIs (no key, no network):
+                   #   12 need-linked acceptance (N/SR) + 5 contract (C) + 17 F.2.5 requirement (CRD/SR)
+                   #   + 9 agent (A) + 7 speech-to-text (S) + 4 UC.2 (U) + 7 system requirement (SyRD)
+npm start          # http://localhost:3000 coordinator console, http://localhost:3000/caller.html citizen phone
+npm run test:py    # the 17 F.2.5 requirement checks as pytest tests, one per requirement ID (needs pytest)
 npm run generate:stubs   # regenerate contracts/generated/ after changing contracts/api-v1.yaml
 ```
+
+CI (`.github/workflows/tests.yml`) runs every suite, pytest and a 5-run measurement smoke test on every push.
+
+**Data seeding.** The five simulated rescue teams (`resource-status-source/teams.stub.js`, fictional) are loaded
+into memory when the server starts and have pushed their status at that moment. `POST /api/reset` reloads them.
+Scripted calls for measurement are in `tests/fixtures/distress-calls.json`. Nothing is written to disk; a restart
+clears all incidents.
+
+**Model start-up.** Both models are hosted, so nothing is started locally. Set the keys in the server environment
+only (never in the repository, never in the browser):
+
+| Variable | Default | Effect |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | unset | Claude structures incidents (UC.1.6) and words the briefing (UC.1.11); unset = keyword stub |
+| `RESCUTECH_MODEL` | `claude-haiku-4-5` | Claude model |
+| `RESCUTECH_BUDGET_USD` | 50 | monthly language-model budget (SyRD 2.5.1) |
+| `RESCUTECH_MAX_CALLS_PER_MIN` | 20 | agent calls per minute; 2 calls per incident (see ADR 0009) |
+| `OPENAI_API_KEY` | unset | hosted speech-to-text on the caller page (UC.1.2, ADR 0006); unset = typed report |
+| `RESCUTECH_STT_BUDGET_USD` | 5 | monthly speech-to-text budget |
+| `PORT` | 3000 | HTTP port |
+
+`GET /api/agent` and `GET /api/transcriber` report what is active. The demonstration script for UC.1 and UC.2 is
+`docs/demo-script.md`; stubbed elements are listed there.
 
 You can also open `frontend/index.html` directly from disk; it then runs the same route table in the page.
 
