@@ -49,7 +49,7 @@ only (never in the repository, never in the browser):
 | `ANTHROPIC_API_KEY` | unset | Claude structures incidents (UC.1.6) and words the briefing (UC.1.11); unset = keyword stub |
 | `RESCUTECH_MODEL` | `claude-haiku-4-5` | Claude model |
 | `RESCUTECH_BUDGET_USD` | 50 | monthly language-model budget (SyRD 2.5.1) |
-| `RESCUTECH_MAX_CALLS_PER_MIN` | 20 | agent calls per minute; 2 calls per incident (see ADR 0009) |
+| `RESCUTECH_MAX_CALLS_PER_MIN` | 60 | agent calls per minute; 2 calls per incident, so 30 incidents per minute (ADR 0009) |
 | `OPENAI_API_KEY` | unset | hosted speech-to-text on the caller page (UC.1.2, ADR 0006); unset = typed report |
 | `RESCUTECH_STT_BUDGET_USD` | 5 | monthly speech-to-text budget |
 | `PORT` | 3000 | HTTP port |

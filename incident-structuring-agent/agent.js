@@ -18,7 +18,7 @@
  *   ANTHROPIC_API_KEY        required to enable the agent; without it the server keeps the keyword stub
  *   RESCUTECH_MODEL          default claude-haiku-4-5
  *   RESCUTECH_BUDGET_USD     monthly budget, default 50 (SyRD 2.5.1)
- *   RESCUTECH_MAX_CALLS_PER_MIN  default 20 (protects the budget on a public deployment)
+ *   RESCUTECH_MAX_CALLS_PER_MIN  default 60 (ADR 0009: 30 incidents per minute at 2 calls each)
  */
 'use strict';
 var Stub = require('./agent.stub.js');
@@ -84,7 +84,7 @@ function createAgent(opts) {
   var apiKey = opts.apiKey || env.ANTHROPIC_API_KEY;
   var model = opts.model || env.RESCUTECH_MODEL || 'claude-haiku-4-5';
   var budgetUsd = Number(opts.budgetUsd || env.RESCUTECH_BUDGET_USD || 50);
-  var maxPerMin = Number(opts.maxCallsPerMin || env.RESCUTECH_MAX_CALLS_PER_MIN || 20);
+  var maxPerMin = Number(opts.maxCallsPerMin || env.RESCUTECH_MAX_CALLS_PER_MIN || 60);
   var price = PRICES[model] || [Number(env.RESCUTECH_PRICE_IN || 3), Number(env.RESCUTECH_PRICE_OUT || 15)];
   if (env.RESCUTECH_PRICE_IN) price = [Number(env.RESCUTECH_PRICE_IN), Number(env.RESCUTECH_PRICE_OUT || price[1])];
   var doFetch = opts.fetch || (typeof fetch === 'function' ? fetch : null);
