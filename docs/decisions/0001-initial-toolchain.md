@@ -1,6 +1,6 @@
 # ADR 0001 — Initial toolchain
 
-**Status:** Proposed — team to confirm.
+**Status:** Superseded (2026-12-01) by the hosted Claude agent (PR #6) and ADR 0006.
 
 ## Decision
 Build the walking skeleton in dependency-free Node.js (REST service + static front end) so it runs with one

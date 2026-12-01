@@ -93,8 +93,49 @@ corresponding resource assignment"
 
 ## No capability without a model counterpart
 
-Every button in the demo calls one UC.1.x function. Nothing in the code adds a capability outside UC.1
-(no routing, maps, rejection flow, or automatic dispatch).
+Every console action calls one UC.1 or UC.2 function. One capability has no model counterpart yet: the map panel
+uses external geocoding (Photon) and road routing (OSRM) to show location context for IO.5 and IO.9. It is
+recorded as a divergence in ADR 0007 for the team to decide. There is no rejection flow and no automatic dispatch.
+
+## System requirements (SyRD.1) → module → check
+
+| SyRD | Requirement | Module | Check |
+|---|---|---|---|
+| 1.1.1 | Accept Distress Report | `f2-1-…` | N.1/SR.1, N.2/SR.2 |
+| 1.1.2 | Accept Resource Status | `f2-3-…` | N.8/SR.10 |
+| 1.1.3 | Accept Dispatch Approval | `f2-5-1-…` | N.5/SR.6, CRD 1.1.2 |
+| 1.1.4 | Accept Dispatch Acknowledgment | `f2-5-3-…` | N.6/SR.9, CRD 1.1.3 |
+| 1.1.5 | Accept Manual Incident Details | `f2-2-…` `completeIncident` | U.1, U.2, U.3 |
+| 1.2.1 | Provide Report Receipt | `f2-1-…` | N.2/SR.2 |
+| 1.2.2 | Provide Resource Status Request | `f2-3-…` | SyRD 1.2.2 |
+| 1.2.3 | Provide Dispatch Recommendation | `f2-4-…` | N.4/SR.4, N.4/SR.5 |
+| 1.2.4 | Provide Dispatch Order | `f2-5-2-…` | N.7/SR.8, CRD 1.2.1 |
+| 1.2.5 | Provide Dispatch Status | `f2-5-4-…` | N.6/SR.7, CRD 1.2.2 |
+| 1.2.6 | Provide Manual Handling Notice | `f2-2-…` | A.2, A.8, U.1 |
+| 1.3.1 | Citizen Intake Interface (C.1) | `routes.js`, `f2-1-…` | N.1, N.2, S.1 |
+| 1.3.2 | Coordination Interface (C.2) | `routes.js`, `f2-4-…`, `f2-5-…` | N.4, N.5, N.6, U.1 |
+| 1.3.3 | Rescue Team Interface (C.3) | `routes.js`, `f2-3-…`, `f2-5-…` | N.8, N.6/SR.9 |
+| 1.4.1 | Orchestrate Rescue Resource Dispatch | `workflow.js` (all F.2.x) | all acceptance checks; CI smoke run |
+| 2.1.1 | Dispatch Authorization Integrity | `f2-5-1-…` | SR.6 (3 checks), CRD 2.1.1 |
+| 2.1.2 | Citizen Reporting Burden | `f2-1-…` | SyRD 2.1.2 |
+| 2.1.3 | Rescue Team Reporting Burden | `f2-3-…` | SyRD 2.1.3 |
+| 2.1.4 | No Matching Resource Notification | `f2-4-…` | SyRD 2.1.4 |
+| 2.1.5 | Adoption Assessment Documentation | README §5 | SyRD 2.1.5 |
+| 2.1.6 | Repeatable Requirement Checks | `tests/`, CI | CI on every push |
+| 2.1.7 | Service Availability | not built | — (ADR 0008) |
+| 2.1.8 | Report Registration Time | `f2-1-…`, `speech-intake/` | measurement (registration only; ADR 0008) |
+| 2.1.9 | Recommendation Response Time | `f2-4-…`, `agent.js` | SyRD 2.1.9; 30 measured briefings |
+| 2.2.1 | Deployment Platform | `frontend/` | demonstration (desktop and phone browser) |
+| 2.2.2 | Degraded Network Operation | `caller-phone.js` (recording only) | partial (ADR 0008) |
+| 2.3.1 | Invalid Model Output Withholding | `f2-2-…`, `agent.js` | A.2, A.8, A.9 |
+| 2.3.2 | Resource Status Report Time | `f2-4-…` | SyRD 2.3.2 |
+| 2.3.3 | Invalid Model Output Manual Handling | `f2-2-…` | A.2, U.1–U.4 |
+| 2.4.1 | Acknowledgment Order Matching | `f2-5-3-…` | CRD 2.4.1 |
+| 2.4.2 | Acknowledgment Source Validation | `f2-5-3-…` | CRD 2.4.2, SR.9 |
+| 2.4.3 | Authenticated Approval Acceptance | not built | — (ADR 0008) |
+| 2.4.4 | Audit Record Retention | not built | — (ADR 0008) |
+| 2.5.1 | Model Usage Cost | `agent.js`, `transcriber.js` | A.4, S.4, CRD 2.3.1 |
+| 2.6.1 | Pilot Demonstration Readiness | whole build | demonstration 2026-12-02; `docs/demo-script.md` |
 
 ## Modeling and Simulation (Lab Manual Ch. 10), added 2026-11-11
 
