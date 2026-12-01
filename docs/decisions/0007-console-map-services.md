@@ -1,6 +1,6 @@
 # ADR 0007 — Coordinator console uses external map, geocoding and routing services
 
-Date: 2026-12-01 · Status: **proposed — team to decide** · Context: Implementation and Integration (Lab Manual Ch. 13)
+Date: 2026-12-01 · Status: **accepted (team decision, 2026-12-01): option 1, model the services** · Context: Implementation and Integration (Lab Manual Ch. 13)
 
 ## Divergence
 Since PR #8 (2026-11-17) the console draws the incident and the teams on a map (Leaflet 1.9.4, Esri World Dark Gray
@@ -26,5 +26,10 @@ changes no decision: the team is chosen by F.2.4's rules, not by the route.
    map in UC.1.11/UC.1.20; replace Photon/OSRM with self-hosted or contracted services before a pilot.
 2. Reduce it: keep the map, geocode only the zone centroid (no caller text leaves the system) and drop road routing.
 
-## Stale model entities
-Asset diagram (no external map asset); UC.1.11, UC.1.20 descriptions; I² view (no conduit).
+## Decision
+Option 1. The map services are added to the model as external asset **X.5 Map, Geocoding and Routing Services**
+with conduit **C.12 Map Service Interface** to S.1, and UC.1.11 / UC.1.20 note the map. Before a pilot, Photon and
+OSRM are to be replaced by self-hosted or contracted services and the Esri terms confirmed (I&I report, Section 4).
+
+## Model entities updated (2026-12-01)
+X.5 and C.12 created; UC.1.11 and UC.1.20 descriptions annotated; U.0 I² view now shows C.12.

@@ -95,7 +95,7 @@ corresponding resource assignment"
 
 Every console action calls one UC.1 or UC.2 function. One capability has no model counterpart yet: the map panel
 uses external geocoding (Photon) and road routing (OSRM) to show location context for IO.5 and IO.9. It is
-recorded as a divergence in ADR 0007 for the team to decide. There is no rejection flow and no automatic dispatch.
+recorded in ADR 0007; the team decided to model the services as external asset X.5 with conduit C.12. There is no rejection flow and no automatic dispatch.
 
 ## System requirements (SyRD.1) → module → check
 
