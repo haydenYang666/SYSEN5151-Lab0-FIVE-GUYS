@@ -26,10 +26,10 @@ CI uses Node 20).
 ```bash
 git clone https://github.com/haydenYang666/SYSEN5151-Lab0-FIVE-GUYS.git
 cd SYSEN5151-Lab0-FIVE-GUYS
-npm test           # 61 checks, all with mocked APIs (no key, no network):
+npm test           # 64 checks, all with mocked APIs (no key, no network):
                    #   12 need-linked acceptance (N/SR) + 5 contract (C) + 17 F.2.5 requirement (CRD/SR)
-                   #   + 9 agent (A) + 7 speech-to-text (S) + 4 UC.2 (U) + 7 system requirement (SyRD)
-npm start          # http://localhost:3000 coordinator console, http://localhost:3000/caller.html citizen phone
+                   #   + 9 agent (A) + 7 speech-to-text (S) + 4 UC.2 (U) + 11 system requirement (SyRD)
+npm start          # http://localhost:3000 coordinator console, http://localhost:3000/frontend/caller.html citizen phone
 npm run test:py    # the 17 F.2.5 requirement checks as pytest tests, one per requirement ID (needs pytest)
 npm run generate:stubs   # regenerate contracts/generated/ after changing contracts/api-v1.yaml
 ```
@@ -55,7 +55,8 @@ only (never in the repository, never in the browser):
 | `PORT` | 3000 | HTTP port |
 
 `GET /api/agent` and `GET /api/transcriber` report what is active. The demonstration script for UC.1 and UC.2 is
-`docs/demo-script.md`; stubbed elements are listed there.
+`docs/demo-script.md`; stubbed elements are listed there. Data dependencies, the conditions under which the
+model output must not be trusted, and known limits are in `docs/handover.md`.
 
 You can also open `frontend/index.html` directly from disk; it then runs the same route table in the page.
 

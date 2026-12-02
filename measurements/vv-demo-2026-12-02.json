@@ -1,0 +1,32 @@
+{
+ "started": "2026-12-02T13:57:50.535Z",
+ "vr2": {
+  "blockedMsg": [
+   "block: Blocked: dispatch order for REC-0001 has no coordinator approval."
+  ],
+  "ordersAfterBlockedSend": 0,
+  "orderEntries": [
+   "block: Blocked: dispatch order for REC-0001 has no coordinator approval.",
+   "ok: Authorized dispatch order compiled for Rescue Team Delta from approval AP-0001.",
+   "ok: Dispatch order DO-0001 sent to Rescue Team Delta (location and task included).",
+   "ok: Issued order record kept for DO-0001."
+  ],
+  "wrongTeamAck": [
+   "ok: Issued order record kept for DO-0001.",
+   "block: Rejected: acknowledgment from RT-A does not match the assigned team."
+  ],
+  "cardAfterAck": "INCIDENT Opened 08:57:57 P1 I-0001 ACKNOWLEDGED 00:09 Access through snow and evacuation; Medical care on scene 412 Fall Creek Dr, Fall Creek, Ithaca Received Triaged Units Recommend Approved Dispatched Ack CALLER STATEMENT Voice · 08:57:57 “Our car is stuck on a snow-blocked road. Two adults inside, one is shivering badly and may have hypothermia.” READ BACK TO CALLER Your report R-0001 has been ",
+  "seconds": 16.401
+ },
+ "vr7": {
+  "notice": "COORDINATOR REVIEW 00:02 Coordinator review Somewhere on the hill, I'm not sure Received Triaged Units Recommend Approved Dispatched Ack CALLER STATEMENT Voice · 08:58:15 “I slipped and I think my leg is broken. I'm alone and it is getting dark.” READ BACK TO CALLER Your report",
+  "afterDetails": "INCIDENT Opened 08:58:15 P1 I-0001 TRIAGED 00:03 Medical care on scene Somewhere on the hill, I'm not sure Received Triaged Units Recommend Approved Dispatched Ack CALLER STATEMENT Voice · 08:58:15 “I slipped and I think my leg is broken. I'm alone and it is getting dark.” READ BACK TO CALLER Your r",
+  "buttons": [
+   "Confirm unit status"
+  ],
+  "recommended": "Approve Bravo",
+  "rationale": "Recommend Approved Dispatched Ack CALLER STATEMENT Voice · 08:58:15 “I slipped and I think my leg is broken. I'm alone and it is getting dark.” READ BACK TO CALLER Your report R-0001 has been registered. This confirms registration only; it does not mean a team has been assigned or dispatched. AI TRIAGE Incom",
+  "final": "INCIDENT Opened 08:58:15 P1 I-0001 ACKNOWLEDGED 00:08 Medical care on scene Somewhere on the hill, I'm not sure Received Triaged Units Recommend Approved Dispatched Ack CALLER STATEMENT Voice · 08:58:15 “I slipped and I think my leg is broken. I'm alone and it is getting dark.” READ BACK TO CALLER Y",
+  "seconds": 15.45
+ }
+}
