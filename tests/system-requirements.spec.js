@@ -9,11 +9,16 @@
  *   SyRD 2.1.5  The delivery documentation covers intended use, limitations and responsibilities (inspection)
  *   SyRD 2.1.9  A recommendation is presented within 60 s after availability is established (keyword path)
  *   SyRD 2.3.2  The recommendation shows the report time of the resource status it used
+ *   SyRD 2.3.1  NC-1 (VV&T VR.5): model output lacking a required field is withheld, not treated as a flagged incident
+ *   SyRD 2.3.1  NC-3 (VV&T VR.4): a Standard rating for a report of a cut (injury) is withheld
+ *   SyRD 2.3.1  NC-5 (VV&T VR.4 analysis): the keyword fallback rates cold exposure and injury reports High
+ *   SyRD 2.3.3  NC-2 (VV&T VR.5): an incident held for the coordinator gets no recommendation before the details
  */
 'use strict';
 var fs = require('fs');
 var path = require('path');
 var Routes = require('../rescutech-orchestrator/routes.js');
+var Agent = require('../incident-structuring-agent/agent.js');
 
 var results = [];
 function check(id, name, fn) {
@@ -107,10 +112,64 @@ check('SyRD 2.3.2', 'Recommendation shows the report time of the status it used'
   ok(used && used.reportedAt, 'status report time not carried with the recommendation');
 });
 
-var failed = 0;
-results.forEach(function (r) {
-  console.log((r[2] ? 'PASS  ' : 'FAIL  ') + r[0] + ' ' + r[1] + (r[2] ? '' : '\n      ' + r[3]));
-  if (!r[2]) failed++;
+
+function agentReturning(output) {
+  return Agent.createAgent({ apiKey: 'test-key', env: {}, fetch: function (url, o) {
+    var b = JSON.parse(o.body);
+    var input = b.tools[0].name === 'record_incident' ? output : { briefing: 'x' };
+    return Promise.resolve({ status: 200, json: function () {
+      return Promise.resolve({ content: [{ type: 'tool_use', name: b.tools[0].name, input: input }], usage: { input_tokens: 1, output_tokens: 1 } }); } });
+  } });
+}
+var asyncChecks = [];
+asyncChecks.push(function () {
+  var out = { location: 'Fall Creek, Linn Street', assistanceNeeded: 'Car stuck', requiredCapabilities: ['snow-access'],
+              urgency: 'Standard', peopleCount: 2, missing: [] };               // zoneKey left out
+  var a = Routes.createApi({ agent: agentReturning(out) });
+  var r = a.handle('POST', '/api/distress-reports', { location: 'Fall Creek, Linn Street', transcript: 'Our car is stuck, two of us.' }).body;
+  return a.handleAsync('POST', '/api/distress-reports/' + r.report.id + '/incident').then(function (inc) {
+    return ['SyRD 2.3.1', 'NC-1: output lacking a required field is withheld', inc.status === 422 && /zoneKey/.test(inc.body.error),
+            'got ' + inc.status + ' ' + JSON.stringify(inc.body).slice(0, 120)];
+  });
 });
-console.log((results.length - failed) + ' passed, ' + failed + ' failed');
-process.exit(failed ? 1 : 0);
+asyncChecks.push(function () {
+  var t = 'Truck jackknifed across the road, the driver has a cut on his arm, he is the only one.';
+  var out = { location: 'Route 13, mile marker 4', zoneKey: 'route 13', assistanceNeeded: 'Road blocked', requiredCapabilities: ['snow-access'],
+              urgency: 'Standard', peopleCount: 1, missing: [] };          // the live output recorded in VR.4 (L20)
+  var a = Routes.createApi({ agent: agentReturning(out) });
+  var r = a.handle('POST', '/api/distress-reports', { location: 'Route 13, mile marker 4', transcript: t }).body;
+  return a.handleAsync('POST', '/api/distress-reports/' + r.report.id + '/incident').then(function (inc) {
+    return ['SyRD 2.3.1', 'NC-3: Standard rating for a reported cut is withheld', inc.status === 422 && inc.body.rule === 'TR.1',
+            'got ' + inc.status];
+  });
+});
+check('SyRD 2.3.1', 'NC-5: keyword fallback rates cold exposure and injury High', function () {
+  var Stub = require('../incident-structuring-agent/agent.stub.js');
+  ['my friend is shivering really badly', 'the driver has a cut on his arm', 'she is 89 years old and living alone',
+   'my toddler has a high fever'].forEach(function (t) {
+    ok(Stub.structure({ location: 'Fall Creek', description: t }).urgency === 'High', 'rated Standard: ' + t);
+  });
+});
+check('SyRD 2.3.3', 'NC-2: held incident gets no recommendation before coordinator details', function () {
+  var a = Routes.createApi();
+  var inc = toIncident(a, { location: "somewhere on the hill, I'm not sure", transcript: 'I slipped and my leg is broken, I am alone.' });
+  ok(!inc.zone, 'zone should be flagged');
+  a.handle('POST', '/api/incidents/' + inc.id + '/status-requests');
+  var rec = a.handle('POST', '/api/incidents/' + inc.id + '/recommendation');
+  ok(rec.status === 409, 'recommendation not held: ' + rec.status);
+  ok(a.handle('POST', '/api/incidents/' + inc.id + '/details', { zoneKey: 'collegetown', urgency: 'High', requiredCapabilities: ['medical'], by: 'Coordinator' }).status === 201, 'details refused');
+  a.handle('POST', '/api/incidents/' + inc.id + '/status-requests');
+  ok(a.handle('POST', '/api/incidents/' + inc.id + '/recommendation').status === 201, 'no recommendation after details');
+});
+
+Promise.all(asyncChecks.map(function (f) { return f().catch(function (e) { return ['async', 'error', false, e.message]; }); }))
+  .then(function (rs) {
+    rs.forEach(function (r) { results.push([r[0], r[1], r[2], r[3]]); });
+    var failed = 0;
+    results.forEach(function (r) {
+      console.log((r[2] ? 'PASS  ' : 'FAIL  ') + r[0] + ' ' + r[1] + (r[2] ? '' : '\n      ' + r[3]));
+      if (!r[2]) failed++;
+    });
+    console.log((results.length - failed) + ' passed, ' + failed + ' failed');
+    process.exit(failed ? 1 : 0);
+  });

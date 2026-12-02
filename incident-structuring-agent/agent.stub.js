@@ -30,7 +30,9 @@
       capability: 'water-rescue', label: 'Water rescue' }
   ];
 
-  var URGENT = /(hypotherm|unconscious|not breathing|chest pain|bleeding|child|infant|elderly|oxygen)/i;
+  // NC-5 (VV&T, 2026-12-01): the old list under-rated 20 of 40 labelled calls. Same cues as the F.2.2 TR.1 check,
+  // plus cold-exposure and age words, so the fallback rates High whenever the guardrail would expect High.
+  var URGENT = /\b(injur\w*|hurt|bleeding|cut|cuts|wound\w*|broken|fractur\w*|pain|pains|fainted|collapsed|pregnan\w*|hypotherm\w*|frostbite|shiver\w*|very cold|freezing|confused|unconscious|unresponsive|not responding|not moving|not breathing|trouble breathing|child|children|kids?|infant|baby|toddler|elderly|older|\d{2} years old|oxygen|dialysis|ventilator|wheelchair|fever)\b/i;
 
   function findZone(text) {
     var t = (text || '').toLowerCase();

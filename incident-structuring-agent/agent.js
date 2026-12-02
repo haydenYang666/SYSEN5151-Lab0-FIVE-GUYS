@@ -152,6 +152,10 @@ function createAgent(opts) {
       // Output that is wrong goes to manual handling (2.3.3); an agent that cannot be reached falls back to the stub.
       if (res.error) return res.invalid ? { invalid: res.error } : { unavailable: res.error };
       var s = res.input || {};
+      // Every field the tool schema requires must be present; otherwise the output is invalid (SyRD 2.3.1).
+      // Non-conformance NC-1 found in VV&T VR.5: an output without zoneKey used to pass as a flagged incident.
+      var absent = STRUCTURE_TOOL.input_schema.required.filter(function (k) { return !(k in s); });
+      if (absent.length) return { invalid: 'model output lacks required field(s): ' + absent.join(', ') };
       var zone = s.zoneKey && Stub.ZONES[s.zoneKey] ? Stub.ZONES[s.zoneKey] : null;
       var missing = Array.isArray(s.missing) ? s.missing.slice() : s.missing;
       // Flag, never guess: keep the flags consistent with the fields the agent left empty.

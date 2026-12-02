@@ -104,6 +104,11 @@
     function presentDispatchRecommendation(incidentId) {
       var flows = inTransit[incidentId];
       if (!flows) throw new GuardError('SR.4', 'Incident ' + incidentId + ' has not been structured.');
+      // UC.2.3 Hold for Review (SyRD 2.3.3): an incident with no area or no assistance type waits for the coordinator's
+      // details; no recommendation is made from it before then (non-conformance NC-2 found in VV&T VR.5, fixed here).
+      if (f['F.2.2'].needsCoordinator(f['F.2.2'].incidents[incidentId])) {
+        throw new GuardError('2.3.3', 'Incident ' + incidentId + ' is held for the coordinator\'s details (UC.2).');
+      }
       var availability = call('F.2.3', 'getCurrentResourceAvailability', { incidentId: incidentId });
       if (availability.status !== 200) throw new GuardError('SR.10', availability.body.error);
       var res = call('F.2.4', 'recommendResourceAssignment',
