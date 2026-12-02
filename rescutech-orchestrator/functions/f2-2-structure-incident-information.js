@@ -32,7 +32,9 @@
   // Only applied to agent output: the keyword stub derives zone and urgency from this same text.
   // The cues follow the agent's own definition of High urgency (agent.js STRUCTURE_TOOL). A negated mention
   // ("no one is injured") also matches; that errs on the side of a human looking at the call.
-  var HIGH_CUES = /\b(injur\w*|hurt|bleeding|hypotherm\w*|frostbite|very cold|freezing|unconscious|unresponsive|not breathing|child|children|kids?|infant|baby|toddler|elderly|oxygen|dialysis|ventilator|wheelchair)\b/i;
+  // NC-3 (VV&T VR.4, 2026-12-01): a released "Standard" incident for "the driver has a cut on his arm"; injury words that
+  // were missing from the list are added (cut, wound, broken, fracture, pain, fainted, collapsed, pregnant).
+  var HIGH_CUES = /\b(injur\w*|hurt|bleeding|cut|cuts|wound\w*|broken|fractur\w*|pain|pains|fainted|collapsed|pregnan\w*|hypotherm\w*|frostbite|very cold|freezing|unconscious|unresponsive|not breathing|child|children|kids?|infant|baby|toddler|elderly|oxygen|dialysis|ventilator|wheelchair)\b/i;
 
   function inconsistencyReason(s, report) {
     var stated = Structurer.findZone(report.location);

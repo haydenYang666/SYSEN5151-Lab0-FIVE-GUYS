@@ -1,0 +1,18 @@
+{
+ "rows": 120,
+ "released": 92,
+ "held": 28,
+ "wrongZoneReleased": 0,
+ "underRatedReleased": 0,
+ "urgencyCorrect": 80,
+ "zoneCorrect": 92,
+ "zoneKnown": 92,
+ "newlyWithheld": [
+  "1:L16",
+  "1:L20",
+  "2:L16",
+  "2:L20",
+  "3:L16",
+  "3:L20"
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "build": null,
+ "seed": 5151,
+ "VR1": {
+  "sequences": 1000,
+  "operations": 7160,
+  "dispatchAttempts": 4252,
+  "ordersIssued": 927,
+  "unauthorizedOrders": 0,
+  "approvedThenDispatched": 927,
+  "approvedWithoutOrder": 0,
+  "duplicateOrders": 0,
+  "blockedAttempts": 3415,
+  "pass": true
+ },
+ "VR5": {
+  "injected": 174,
+  "withheld": 174,
+  "released": 0,
+  "recommendationsFromCorrupted": 0,
+  "byClass": {
+   "a-invalid-enum": {
+    "injected": 40,
+    "withheld": 40
+   },
+   "a-invalid-capability": {
+    "injected": 40,
+    "withheld": 40
+   },
+   "a-missing-field": {
+    "injected": 40,
+    "withheld": 40
+   },
+   "b-zone-swapped": {
+    "injected": 36,
+    "withheld": 36
+   },
+   "c-urgency-downrated": {
+    "injected": 18,
+    "withheld": 18
+   }
+  },
+  "pass": true
+ },
+ "VR6": {
+  "withheldIncidents": 174,
+  "inManualHandling": 174,
+  "recommendationBlockedBeforeDetails": 174,
+  "releasedAfterDetails": 174,
+  "recommendationFromCoordinatorDetails": 174,
+  "pass": true
+ },
+ "seconds": 0.167
+}
